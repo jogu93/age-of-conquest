@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Age of Conquest</title>
+<meta name="description" content="A medieval strategy game for iPhone. Gather, build, claim land, rise through four ages and take the crown. Plays offline.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Conquest">
+<meta name="theme-color" content="#131d49">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="game.css">
+</head>
+<body class="title">
+<canvas id="world" aria-label="The battlefield"></canvas>
+<div id="box" hidden></div>
+
+<div id="hud">
+  <div id="top"><div id="res"></div></div>
+  <div id="mapwrap"><canvas id="mini" width="160" height="160" aria-label="Map"></canvas></div>
+  <div id="side"><button id="bmenu" aria-label="Menu"></button><button id="bspeed" aria-label="Game speed"></button></div>
+  <button id="goal"></button>
+  <div id="say" hidden></div>
+  <div id="toast" role="status"></div>
+  <div id="quick"><button id="qidle" aria-label="Next idle villager"></button><button id="qarmy" aria-label="Select the army"></button><button id="qhall" aria-label="Go to your Hall"></button><button id="qbell" aria-label="Ring the bell"></button></div>
+  <div id="panel"><div id="phead"></div><div id="pbody"></div></div>
+  <div id="confirm" hidden></div>
+</div>
+
+<main id="titlecard">
+  <h1><span>Age of</span> Conquest</h1>
+  <div id="tmenu"></div>
+  <p id="ready" hidden></p>
+</main>
+<div id="sheet" hidden></div>
+<div id="modal" hidden></div>
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="story.js"></script>
+<script src="sim.js"></script>
+<script src="ai.js"></script>
+<script src="scene.js"></script>
+<script src="audio.js"></script>
+<script src="ui.js"></script>
+<script src="touch.js"></script>
+<script src="game.js"></script>
+<script src="offline.js"></script>
+</body>
+</html>
