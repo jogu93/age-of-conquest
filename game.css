@@ -132,7 +132,7 @@ svg{display:block}
 #rbar{display:flex;justify-content:space-between;gap:8px;padding:8px 18px;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;background:var(--ink2)}
 #rbar span{display:flex;align-items:center;gap:5px;white-space:nowrap}#rbar svg{width:19px;height:19px;color:var(--gilt)}#rbar small{color:var(--soft);font-weight:700;font-size:14px}
 #sheet .in>.realm{max-width:1000px}
-#rmap{width:100%;max-height:62vh;display:block;margin:0 auto}
+#rmap{width:100%;max-height:49vh;display:block;margin:0 auto}
 #rmap .rg{stroke:#131d49;stroke-width:2;stroke-linejoin:round;cursor:pointer;outline:none}
 #rmap .rg.can{stroke:#fff;stroke-width:2.5;stroke-dasharray:5 4}#rmap .rg:focus-visible{stroke:#fff;stroke-width:5}
 #rmap .pickd{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;pointer-events:none}
