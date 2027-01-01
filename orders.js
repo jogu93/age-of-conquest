@@ -4,7 +4,7 @@
 // u units of yours, v one unit of yours, b a building of yours, a one of yours or an ally's, e any unit or building,
 // n number, f yes or no, s short name, t list of tiles. '+' first: the method also wants to know which player asks.
 const ORDERS = {
-  move: 'unnf', attack: 'ue', gather: 'un', farms: 'ub', build: 'ua', garrison: 'ua', stop: 'u', stance: 'uf', explore: 'uf', bring: 'u', relic: 'vn',
+  move: 'unnf', attack: 'ue', gather: 'un', farms: 'ub', build: 'ua', garrison: 'ua', stop: '+u', stance: 'uf', explore: 'uf', patrol: 'unn', bring: 'u', relic: 'vn',
   place: '+snnu', wall: '+stu', raze: 'b', queue: 'bs', unqueue: 'bns', rally: 'bnnn', leave: 'b', trade: '+nf', bell: '+f', resign: '+'
 };
 // what can be told in advance to be impossible, so a second phone need not be troubled. '' means fine
@@ -42,6 +42,7 @@ Object.assign(Sim.prototype, {
   do_place(o, t, x, y, us) { if (!Object.hasOwn(B, t) || !Number.isInteger(x) || !Number.isInteger(y)) return 'Not there'; return this.place(o, t, x, y, us); },
   do_wall(o, t, l, us) { if (!Object.hasOwn(B, t) || !B[t].wall) return 'Not there'; let why = '', first = null; for (const [x, y] of l) { const r = this.place(o, t, x, y, null); if (typeof r === 'string') why = r; else first = first || r; } if (first) this.build(us, first); return why; },
   do_trade(o, r, buy) { return [0, 1, 3].includes(r) ? this.trade(o, r, buy) : 'Not here'; },
+  do_stop(o, us) { for (const u of us) if (!u.in) this.stop(u); },
   do_resign(o) { this.fall(this.P[o]); },
   do_bell(o, on) { on ? this.bell(o) : this.allOut(o); }
 });
