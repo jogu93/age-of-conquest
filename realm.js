@@ -122,7 +122,7 @@ const REALM = {
   second(s) {
     const q = s.o.realm; if (s.over) return null; if (q.k === 'attack') { for (const p of s.P) if (p.i !== s.me && p.alive && p.lost > 3) s.fall(p); return null; }
     if (s.P[s.me].lost > 20) { s.win(-1, 'fall'); return null; } const min = s.t / 60, last = q.sent >= this.WAVES.length; if (min >= this.HOLD || (last && !s.units.some(u => u.w && u.hp > 0))) { s.win(0, 'goals'); return null; }
-    if (!last && min >= this.WAVES[q.sent]) { const k = q.sent++; q.foes.forEach((f, i) => { const un = this.column(Math.max(2, f.w * (.55 + k * .5) * [1, 1.55, 2.1][s.diff] / Math.sqrt(q.foes.length)), f.age, 30); if (f.age > 2 && k > 1) un.ram = k - 1; s.wave(i + 1, un, s.me); }); return k + 1; } return null;
+    if (!last && min >= this.WAVES[q.sent]) { const k = q.sent++; q.foes.forEach((f, i) => { const un = this.column(Math.max(2, f.w * (.55 + k * .5) * [1.5, 2.7, 3.6][s.diff] / Math.sqrt(q.foes.length)), f.age, 45); if (f.age > 2 && k > 1) un.ram = k - 1; s.wave(i + 1, un, s.me); }); return k + 1; } return null;
   },
   left(s) { const o = {}; for (const u of s.units) if (u.o === s.me && u.hp > 0 && isMil(u.t) && u.t !== 'scout' && u.t !== 'lord' && U[u.t].cls[0] !== 'siege') o[u.t] = (o[u.t] || 0) + 1; return o; }
 };
