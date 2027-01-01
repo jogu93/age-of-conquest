@@ -13,8 +13,18 @@ function addTap(sx, sy) {
   let b = null, bd = 34; for (const u of S.units) if (u.o === S.me && !u.in) { const p = toScreen(u.x, S.hAt(u.x, u.y) + .5, u.y), d = Math.hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; b = u; } }
   if (!b) { Snd.play('no'); return toast('Tap your people to add or remove them'); } if (!G.sel.delete(b.id)) G.sel.add(b.id); if (!G.sel.size) G.tool = null; Snd.play('sel'); panel(1);
 }
+// Move or Attack was pressed: this tap is an order and never changes who is selected
+function goTap(sx, sy) {
+  const a = G.tool.a, us = mineSel().filter(e => !e.s), me = S.me, g = groundAt(sx, sy), x = clamp(g[0], .5, S.N - .5), y = clamp(g[1], .5, S.N - .5); G.tool = G.sub = G.ask = null; if (!us.length) return panel(1); Snd.play('go');
+  if (a === 'attack') {
+    let e = null, bd = 42; for (const u of S.units) { if (u.in || u.hp <= 0 || S.ally(u.o, me) || !S.sees(me, u.x, u.y)) continue; const p = toScreen(u.x, S.hAt(u.x, u.y) + .5, u.y), d = Math.hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; e = u; } }
+    if (!e) { const b = pick(sx, sy).b; if (b && !S.ally(b.o, me)) e = b; } if (e) { Do.attack(us, e); mark(e.s ? e.cx : e.x, e.s ? e.cy : e.y, ENC); return panel(1); }
+  }
+  Do.move(us, x, y, a === 'attack'); mark(x, y, a === 'attack' ? ENC : SELC); panel(1);
+}
 function tap(sx, sy) {
   if (S && G.mode === 'play' && G.tool && G.tool.k === 'add') return addTap(sx, sy);
+  if (S && G.mode === 'play' && G.tool && G.tool.k === 'go') return goTap(sx, sy);
   if (!S || G.mode !== 'play') return; const tl = G.tool, h = pick(sx, sy), me = S.me, g = h.g || (h.u ? [h.u.x, h.u.y] : groundAt(sx, sy)); G.ask = null; if (G.sub) { G.sub = null; setTimeout(() => panel(1)); }
   if (tl && tl.k === 'place') return movePlace(groundAt(sx, sy), true);
   if (tl && tl.k === 'rally') { const b = S.byId.get(tl.b); G.tool = null; if (b) { let x = clamp(g[0], .5, S.N - .5), y = clamp(g[1], .5, S.N - .5), rk = 0; if (h.t >= 0) { x = h.t % S.N + .5; y = (h.t / S.N | 0) + .5; rk = S.rk[h.t]; } if (h.b) { x = h.b.cx; y = h.b.cy; } Do.rally(b, x, y, rk); mark(x, y, SELC); Snd.play('go'); toast('New units will go there'); } return panel(1); }
