@@ -4,7 +4,7 @@
 // u units of yours, v one unit of yours, b a building of yours, a one of yours or an ally's, e any unit or building,
 // n number, f yes or no, s short name, t list of tiles. '+' first: the method also wants to know which player asks.
 const ORDERS = {
-  move: 'unnf', attack: 'ue', gather: 'un', farms: 'ub', build: 'ua', garrison: 'ua', stop: 'u', stance: 'uf', bring: 'u', relic: 'vn',
+  move: 'unnf', attack: 'ue', gather: 'un', farms: 'ub', build: 'ua', garrison: 'ua', stop: 'u', stance: 'uf', explore: 'uf', bring: 'u', relic: 'vn',
   place: '+snnu', wall: '+stu', raze: 'b', queue: 'bs', unqueue: 'bns', rally: 'bnnn', leave: 'b', trade: '+nf', bell: '+f', resign: '+'
 };
 // what can be told in advance to be impossible, so a second phone need not be troubled. '' means fine

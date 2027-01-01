@@ -110,7 +110,7 @@ class Sim {
   }
   // ---------- path finding: A* to within reach of a rectangle. Soldiers may plan through enemy walls, at a price ----------
   path(u, x0, y0, x1, y1, reach, cap = Math.max(5000, this.N * this.N * .7)) {
-    const N = this.N, g = this.g, st = this.stamp, par = this.par, sn = ++this.sn, H = this.hp; let hn = 0; const mil = isMil(u.t), o = u.o, sx = clamp(u.x | 0, 0, N - 1), sy = clamp(u.y | 0, 0, N - 1), s = sy * N + sx;
+    const N = this.N, g = this.g, st = this.stamp, par = this.par, sn = ++this.sn, H = this.hp; let hn = 0; const mil = isMil(u.t) && u.k !== 'explore', o = u.o, sx = clamp(u.x | 0, 0, N - 1), sy = clamp(u.y | 0, 0, N - 1), s = sy * N + sx;
     const ho = (x, y) => { const dx = x < x0 ? x0 - x : x > x1 ? x - x1 : 0, dy = y < y0 ? y0 - y : y > y1 ? y - y1 : 0; return dx > dy ? dx + dy * .414 : dy + dx * .414; };
     const near = (x, y) => { const dx = x < x0 ? x0 - x : x > x1 ? x - x1 : 0, dy = y < y0 ? y0 - y : y > y1 ? y - y1 : 0; return reach <= 1 ? Math.max(dx, dy) <= reach : hypot(dx, dy) <= reach; };
     const push = (k, f) => { let i = hn++; while (i) { const q = i - 1 >> 1; if (H[q * 2 + 1] <= f) break; H[i * 2] = H[q * 2]; H[i * 2 + 1] = H[q * 2 + 1]; i = q; } H[i * 2] = k; H[i * 2 + 1] = f; };
@@ -228,7 +228,7 @@ class Sim {
     const dx = gx - u.x, dy = gy - u.y, d = hypot(dx, dy), here = this.tile(u.x, u.y); let v = (sp || this.sp(u).spd) * DT * (this.ter[here] === 2 ? .6 : 1); u.mv = 1;
     if (d <= v + .02) { u.x = gx; u.y = gy; u.pi++; if (u.pi >= u.path.length) { u.mv = 0; return true; } return false; }
     const nx = u.x + dx / d * v, ny = u.y + dy / d * v, nk = this.tile(nx, ny);
-    if (nk !== here && !this.open(nk, u.o)) { const oc = this.occ[nk], b = oc && this.byId.get(oc); if (b && isMil(u.t) && !this.ally(b.o, u.o)) { u.breach = b.id; u.mv = 0; return false; } if (this.open(here, u.o)) { u.path = null; u.mv = 0; u.wait = this.t + .3; return false; } }
+    if (nk !== here && !this.open(nk, u.o)) { const oc = this.occ[nk], b = oc && this.byId.get(oc); if (b && isMil(u.t) && u.k !== 'explore' && !this.ally(b.o, u.o)) { u.breach = b.id; u.mv = 0; return false; } if (this.open(here, u.o)) { u.path = null; u.mv = 0; u.wait = this.t + .3; return false; } }
     u.x = nx; u.y = ny; u.f = atan2(dx, dy);
     if (this.t - u.st > 1.6) { if (hypot(u.x - u.sx, u.y - u.sy) < .35) { u.path = null; u.jam = (u.jam || 0) + 1; u.mv = 0; if (u.jam > 3) { u.jam = 0; return true; } return false; } u.jam = 0; u.st = this.t; u.sx = u.x; u.sy = u.y; }
     return false;
@@ -283,6 +283,30 @@ class Sim {
     if ((u.th -= DT) > 0 && !u.tg) return; u.th = .6; let e = u.tg && this.byId.get(u.tg); if (!e || e.hp >= this.sp(e).hp || hypot(e.x - u.x, e.y - u.y) > 7) { e = null; let bd = 1e9; this.around(u.x, u.y, 6, q => { if (q !== u && this.ally(q.o, u.o) && q.hp < this.sp(q).hp && !U[q.t].cls.includes('siege')) { const d = hypot(q.x - u.x, q.y - u.y); if (d < bd) { bd = d; e = q; } } }); u.tg = e ? e.id : 0; if (!e) return; } u.f = atan2(e.x - u.x, e.y - u.y); e.hp = Math.min(this.sp(e).hp, e.hp + 2.6 * DT * (1 + this.P[u.o].mod.heal)); u.at = this.t; u.th = 0;
   }
   u_move(u) { u.fx = u.x1; u.fy = u.y1; if (this.go(u, u.x1 | 0, u.y1 | 0, u.x1 | 0, u.y1 | 0, 0)) { u.fx = undefined; this.stop(u); } }
+  // a scout on its own: heads for the nearest big patch nobody has seen, keeps clear of anything that shoots
+  explore(us, on) { for (const u of us) if (u.t === 'scout' && !u.in && on !== (u.k === 'explore')) { this.stop(u); u.hold = false; u.breach = 0; u.xd = on ? [] : undefined; u.x1 = u.xc = undefined; if (on) u.k = 'explore'; } }
+  unseen(o, x, y) { const N = this.N, bit = 1 << o; let n = 0; for (let j = Math.max(0, y - 4); j <= Math.min(N - 1, y + 4); j++) for (let i = Math.max(0, x - 4); i <= Math.min(N - 1, x + 4); i++) if (!(this.seen[j * N + i] & bit)) n++; return n; }
+  u_explore(u) {
+    const o = u.o, N = this.N; if (!u.xd) u.xd = []; if (u.hp < this.sp(u).hp * .4) return this.scoutHome(u, 'hurt');
+    const look = this.tick % 4 === u.id % 4; let bad = null, scare = null;
+    if (look || u.x1 === undefined) { bad = this.perils(o); let sd = 0; for (const q of bad) { const d = q[2] - hypot(q[0] - u.x, q[1] - u.y); if (d > sd) { sd = d; scare = q; } } }
+    if (look && scare && this.t > (u.xh || 0)) { // too close: turn round and ride straight away from it
+      const d = hypot(u.x - scare[0], u.y - scare[1]) || 1, f = this.freeNear(clamp(u.x + (u.x - scare[0]) / d * 7, 2, N - 3), clamp(u.y + (u.y - scare[1]) / d * 7, 2, N - 3), o); if (u.xc !== undefined) u.xd.push(u.xc); u.xc = undefined; u.path = null; u.x1 = f[0]; u.y1 = f[1]; u.xh = this.t + 1.5;
+    }
+    if (u.x1 !== undefined && !(u.xc !== undefined && this.tick % 10 === u.id % 10 && this.unseen(o, u.x1 | 0, u.y1 | 0) < 5)) { if (!this.go(u, u.x1 | 0, u.y1 | 0, u.x1 | 0, u.y1 | 0, 1)) return; if (u.xc !== undefined) u.xd.push(u.xc); }
+    if (this.bud < 0) { u.mv = 0; return; } if (!bad) bad = this.perils(o);
+    // how near the straight way there passes to trouble
+    const risky = (x, y) => bad.some(q => { const ax = x - u.x, ay = y - u.y, k = clamp(((q[0] - u.x) * ax + (q[1] - u.y) * ay) / (ax * ax + ay * ay || 1), 0, 1); return hypot(u.x + ax * k - q[0], u.y + ay * k - q[1]) < q[2]; });
+    const pals = this.units.filter(q => q !== u && q.o === o && q.k === 'explore' && q.x1 !== undefined); let best = null, bs = 0;
+    for (let y = 2; y < N - 1; y += 3) for (let x = 2; x < N - 1; x += 3) {
+      const n = this.unseen(o, x, y); if (n < 12 || u.xd.some(k => hypot(k % N - x, (k / N | 0) - y) < 4) || bad.some(q => hypot(q[0] - x, q[1] - y) < q[2] + 1)) continue;
+      let v = n / (hypot(x - u.x, y - u.y) + 7); if (v <= bs) continue; for (const q of pals) if (hypot(q.x1 - x, q.y1 - y) < 14) v *= .4; if (risky(x, y)) v *= .15; if (v <= bs) continue; const f = this.freeNear(x + .5, y + .5, o, 4); if (!this.open(this.tile(f[0], f[1]), o)) continue; bs = v; best = [f[0], f[1], y * N + x];
+    }
+    u.path = null; if (!best) return this.scoutHome(u, 'done'); u.x1 = best[0]; u.y1 = best[1]; u.xc = best[2];
+  }
+  // what a scout should keep away from, as far as its side can tell: [x, y, how far]
+  perils(o) { const l = []; for (const b of this.blds) if (B[b.t].shoot && b.p >= 1 && b.sk & 1 << o && !this.ally(b.o, o)) l.push([b.cx, b.cy, B[b.t].shoot.r + b.s / 2 + 1.5]); for (const q of this.units) if (isMil(q.t) && q.hp > 0 && !q.in && U[q.t].only !== 'bld' && !this.ally(q.o, o) && this.sees(o, q.x, q.y)) l.push([q.x, q.y, (U[q.t].r || 1) + 2.5]); return l; }
+  scoutHome(u, why) { const h = this.P[u.o].home, f = this.freeNear(h[0] + 3, h[1] + 3, u.o); this.stop(u); u.xd = u.xc = undefined; u.k = 'move'; u.x1 = f[0]; u.y1 = f[1]; this.ev.push({ k: 'scouted', o: u.o, id: u.id, why, x: u.x, y: u.y }); }
   u_amove(u) {
     if (u.t === 'monk') { u.fx = u.x1; u.fy = u.y1; if (this.go(u, u.x1 | 0, u.y1 | 0, u.x1 | 0, u.y1 | 0, 0)) { u.fx = undefined; this.stop(u); } return; }
     const e = u.tg && this.byId.get(u.tg); if (e && e.hp > 0 && !this.ally(e.o, u.o) && (e.s || this.sees(u.o, e.x, e.y)) && this.rectD(u, e) < Math.max(9, this.sp(u).r + 3)) { u.fx = undefined; if (this.fight(u, e, 1) >= 0) { if (e.s && (u.th -= DT) <= 0) { u.th = 1; const q = this.seek(u, 5); if (q && !q.s) { u.tg = q.id; u.path = null; } } return; } } if (u.tg) { u.tg = 0; u.path = null; }
