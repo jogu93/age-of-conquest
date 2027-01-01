@@ -202,7 +202,7 @@ class Sim {
     for (const u of this.units) { const s = this.P[u.o].st[u.t]; if (u.hp < s.hp && this.terr[this.tile(u.x, u.y)] === u.o && !u.in) { const m = this.P[u.o].mod.mend, hero = u.t === 'lord'; if (this.t - (u.hurt || -99) > 8) u.hp = Math.min(s.hp, u.hp + (hero ? 1.5 : .3) + m * .9); } if (u.in && u.hp < s.hp) u.hp = Math.min(s.hp, u.hp + 2.5); }
     for (const b of this.blds) if (b.t === 'wonder' && b.p >= 1) { b.held = (b.held || 0) + 1; if (b.held >= WONDER_MIN * 60) this.win(this.P[b.o].team, 'wonder'); }
     const teams = [...new Set(this.P.filter(p => p.alive && !p.none).map(p => p.team))];
-    if (this.o.skirmish) { let lead = null; for (const t of teams) if (this.pct(t) >= DOM_PCT) lead = t; if (lead == null) this.dom = null; else if (!this.dom || this.dom.team !== lead) { this.dom = { team: lead, s: 0 }; this.ev.push({ k: 'dom', team: lead }); } else if (++this.dom.s >= DOM_MIN * 60) this.win(lead, 'land'); if (teams.length === 1) this.win(teams[0], 'war'); }
+    if (this.o.skirmish) { let lead = null; for (const q of this.P) if (q.alive && q.land / this.landAll * 100 >= DOM_PCT) lead = q.team; if (lead == null) this.dom = null; else if (!this.dom || this.dom.team !== lead) { this.dom = { team: lead, s: 0 }; this.ev.push({ k: 'dom', team: lead }); } else if (++this.dom.s >= DOM_MIN * 60) this.win(lead, 'land'); if (teams.length === 1) this.win(teams[0], 'war'); }
     if (!this.P[this.me].alive && !this.over) this.win(-1, 'fall');
   }
   win(team, how) { if (!this.over) { this.over = { team, how, t: this.t }; this.ev.push({ k: 'over', team, how }); } }
@@ -298,8 +298,8 @@ class Sim {
   u_farm(u) {
     const b = this.byId.get(u.tg), p = this.P[u.o]; if (!b || b.t !== 'farm' || b.o !== u.o || (b.w && b.w !== u.id && this.byId.get(b.w) && this.byId.get(b.w).tg === b.id)) { this.stop(u); const f = this.freeFarm(u); if (f) this.farm(u, f); return; } b.w = u.id; if (b.p < 1) { u.k = 'build'; return; } if (u.ca && u.cr !== 0) u.ca = 0; u.cr = 0; u.gk = 9; u.fm = b.id;
     if (u.ca >= CARRY * (1 + p.mod.carry)) { const h = this.dropFor(u, 0); if (!h) return; if (this.go(u, h.x, h.y, h.x + h.s - 1, h.y + h.s - 1, 1)) this.put(u); return; }
-    if (b.food <= 0) { if (p.res[1] >= RESEED) { p.res[1] -= RESEED; b.food = p.mod.farmfood; } else { u.mv = 0; return; } }
-    if (this.rectD(u, b) > .05 || u.path) { this.go(u, b.x + (u.id & 1), b.y + (u.id >> 1 & 1), b.x + (u.id & 1), b.y + (u.id >> 1 & 1), 0); return; } u.mv = 0; u.at = this.t; const g = this.rate(u, 9) * DT; b.food -= g; u.ca += g; if ((u.th -= DT) < 0) { u.th = 4 + Math.random() * 3; const nx = b.x + .4 + Math.random() * 1.2, ny = b.y + .4 + Math.random() * 1.2; u.f = Math.atan2(nx - u.x, ny - u.y); u.x += (nx - u.x) * .15; u.y += (ny - u.y) * .15; }
+    if (b.food <= 0) { /* no wood to replant: the field still gives a little */ if (p.res[1] >= RESEED) { p.res[1] -= RESEED; b.food = p.mod.farmfood; } }
+    if (this.rectD(u, b) > .05 || u.path) { this.go(u, b.x + (u.id & 1), b.y + (u.id >> 1 & 1), b.x + (u.id & 1), b.y + (u.id >> 1 & 1), 0); return; } u.mv = 0; u.at = this.t; const g = this.rate(u, 9) * DT * (b.food > 0 ? 1 : .3); b.food = Math.max(0, b.food - g); u.ca += g; if ((u.th -= DT) < 0) { u.th = 4 + Math.random() * 3; const nx = b.x + .4 + Math.random() * 1.2, ny = b.y + .4 + Math.random() * 1.2; u.f = Math.atan2(nx - u.x, ny - u.y); u.x += (nx - u.x) * .15; u.y += (ny - u.y) * .15; }
   }
   freeFarm(u, R = 14) { let best = null, bd = R; for (const b of this.blds) if (b.o === u.o && b.t === 'farm') { const w = b.w && this.byId.get(b.w); if (w && w !== u && (w.tg === b.id || w.fm === b.id && w.k === 'enter')) continue; const d = Math.hypot(b.cx - u.x, b.cy - u.y); if (d < bd) { bd = d; best = b; } } return best; }
   u_build(u) {

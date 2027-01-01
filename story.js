@@ -131,7 +131,7 @@ const CAMPAIGN = {
 
   // 2. LAND: capped at Age of Oak, enemy fort too strong to break. Win by claiming and holding.
   { id: 'c2', title: 'The Quiet Acre', place: 'Harrowood',
-    brief: "A cathedral needs oak beams ninety feet long, and those grow in one place. Harrowood belongs to Sefa Boughwick, who owes you a favour and dislikes axes. Osric's timber reeve is already there, behind a paid-up stockade you cannot break this year. So take the wood the slow way. Claim the three old groves and hold a third of the forest. Let the boundary stones do the arguing.",
+    brief: "A cathedral needs oak beams ninety feet long, and those grow in one place. Harrowood belongs to Sefa Boughwick, who owes you a favour and dislikes axes. Osric's timber reeve is already there, behind a paid-up stockade you cannot break this year. So take the wood the slow way. Claim the three old groves and hold near a third of the forest. Let the boundary stones do the arguing.",
     map: { type: 'weald', size: 64, seed: 3391, at: [[.78, .78], [.5, .18], [.2, .74]] },
     you: { house: 'tor', age: 2, maxAge: 2, res: [200, 150, 150, 100], units: { villager: 5, scout: 1, lord: 1, spear: 4 } },
     rivals: [
@@ -140,7 +140,7 @@ const CAMPAIGN = {
     ],
     objectives: [
       { id: 'groves', text: 'Claim 3 old groves', main: true, type: 'claim', what: 'grove', n: 3 },
-      { id: 'hold', text: 'Hold a third of Harrowood, 4 minutes', main: true, type: 'holdLand', pct: 33, minutes: 4 },
+      { id: 'hold', text: 'Hold 30% of Harrowood, 4 minutes', main: true, type: 'holdLand', pct: 30, minutes: 4 },
       { id: 'camps', text: 'Build 3 lumber camps', main: false, type: 'build', what: 'lumber', n: 3, reward: { res: [0, 0, 150, 0] } },
       { id: 'watch', text: 'Build 3 towers', main: false, type: 'build', what: 'tower', n: 3, reward: { units: { archer: 4 } } },
       { id: 'fair', text: 'Build a market', main: false, type: 'build', what: 'market', n: 1, reward: { res: [0, 0, 200, 0] } }
@@ -259,9 +259,9 @@ const CAMPAIGN = {
   { id: 'c4', title: 'Ledgerstone', place: 'Ledgerstone Keep, the Low Tors',
     brief: "Ledgerstone is where Osric keeps what matters to him: the debt rolls of four houses, and your brother. Your uncle Garrick Torrow built the walls and now holds them for Gildry pay. He knows every trick you know, because he taught you most of them. Build a siege workshop and bring rams to the gate. Osric's relief columns come up the south road on a schedule.",
     map: { type: 'tors', size: 72, seed: 7742, at: [[.64, .7], [.24, .24], [.93, .93]] },
-    you: { house: 'tor', age: 3, maxAge: 3, res: [300, 300, 200, 150], units: { villager: 5, scout: 1, lord: 1, sword: 8, spear: 4, archer: 6, knight: 3 } },
+    you: { house: 'tor', age: 3, maxAge: 3, res: [500, 600, 300, 250], units: { villager: 12, scout: 1, lord: 1, sword: 8, spear: 4, archer: 6, knight: 3 } },
     rivals: [
-      { house: 'tor', col: '#e9dfc4', lord: 'garrick', style: 'hold', base: 'fort', age: 3, maxAge: 3, firstAttack: 12, team: 1, strength: 1.3 },
+      { house: 'tor', col: '#e9dfc4', lord: 'garrick', style: 'hold', base: 'fort', age: 3, maxAge: 3, firstAttack: 12, team: 1, strength: 1 },
       { house: 'gild', lord: 'osric', style: 'boom', base: 'none', age: 3, maxAge: 3, firstAttack: 8, team: 1, strength: 1.0 }
     ],
     objectives: [
