@@ -3,6 +3,7 @@
 A medieval real-time strategy game for iPhone that runs in the browser. Gather, build, claim land, rise through four ages and take the crown.
 
 - **Campaign.** "The Crown in Pawn", six chapters with side missions, choices that come back later and two endings.
+- **Conquest.** A map of nineteen regions. Take one a season while three rival houses do the same. Soldiers, land and taxes carry from battle to battle.
 - **Skirmish.** Four houses, four kinds of land, one to three rivals, and four modes: Classic, Relic hunt, Cathedral race and Last stand.
 - **Daily challenge.** One battle a day, the same for everyone, with a score.
 - **Three difficulties.** Squire (hard), Knight (harder) and Conqueror (brutal).
@@ -24,6 +25,7 @@ Plain HTML, CSS and JavaScript with no build step. All art is built from code an
 | `ui.js`, `touch.js` | Panels and sheets, fingers and mouse |
 | `audio.js` | Music and effects |
 | `game.js` | Title, campaign, skirmish, saves and the main loop |
+| `realm.js` | The conquest map: regions, rivals' marches, taxes, and what carries between battles |
 | `sw.js` | Offline copy. Run `node release.js` after any change so phones fetch the new version |
 
 It includes [three.js](https://threejs.org) r128 (MIT licence) and the fonts Alegreya Sans and Almendra (SIL Open Font Licence). Their licences are in `licences`.
