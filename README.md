@@ -3,8 +3,10 @@
 A medieval real-time strategy game for iPhone that runs in the browser. Gather, build, claim land, rise through four ages and take the crown.
 
 - **Campaign.** "The Crown in Pawn", six chapters with side missions, choices that come back later and two endings.
+- **Second campaign.** "Nothing Personal", the same war as Dagny Marren, a horse-lord collecting for the other side. Six chapters, two endings, and burning buildings pays.
 - **Conquest.** A map of nineteen regions. Take one a season while three rival houses do the same. Soldiers, land and taxes carry from battle to battle.
-- **Skirmish.** Four houses, four kinds of land, one to three rivals, each for themselves or all against you.
+- **Skirmish.** Four houses, four kinds of land, one to three rivals, and four modes: Classic, Relic hunt, Cathedral race and Last stand.
+- **Daily challenge.** One battle a day, the same for everyone, with a score.
 - **Two players.** Two phones on the same Wi-Fi scan each other's QR codes and play each other directly, with no server and no internet.
 - **Three difficulties.** Squire (hard), Knight (harder) and Conqueror (brutal).
 
@@ -17,11 +19,13 @@ Plain HTML, CSS and JavaScript with no build step. All art is built from code an
 | File | What is in it |
 | --- | --- |
 | `data.js` | Every cost, strength and time, and the three difficulty levels |
-| `story.js` | The campaign: cast, chapters, missions, choices, endings |
+| `story.js` | The first campaign: cast, chapters, missions, choices, endings |
+| `story2.js` | The second campaign, and the list of both |
 | `sim.js` | The battle itself: map, economy, paths, sight, land, combat, saving |
 | `exact.js` | Sums that come out identical on every phone |
 | `orders.js` | Every order a player can give, as `Do.move(...)` and so on |
 | `net.js`, `two.js` | Two players: keeping the phones in step; codes, connection and screens |
+| `modes.js` | The skirmish modes and the daily challenge |
 | `ai.js` | The rivals |
 | `scene.js` | Drawing |
 | `ui.js`, `touch.js` | Panels and sheets, fingers and mouse |

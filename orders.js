@@ -4,7 +4,7 @@
 // u units of yours, v one unit of yours, b a building of yours, a one of yours or an ally's, e any unit or building,
 // n number, f yes or no, s short name, t list of tiles. '+' first: the method also wants to know which player asks.
 const ORDERS = {
-  move: 'unnf', attack: 'ue', gather: 'un', farms: 'ub', build: 'ua', garrison: 'ua', stop: 'u', hold: 'uf', bring: 'u', relic: 'vn',
+  move: 'unnf', attack: 'ue', gather: 'un', farms: 'ub', build: 'ua', garrison: 'ua', stop: 'u', stance: 'uf', bring: 'u', relic: 'vn',
   place: '+snnu', wall: '+stu', raze: 'b', queue: 'bs', unqueue: 'bns', rally: 'bnnn', leave: 'b', trade: '+nf', bell: '+f', resign: '+'
 };
 // what can be told in advance to be impossible, so a second phone need not be troubled. '' means fine
@@ -33,7 +33,6 @@ const Do = new Proxy({}, { get: (_, k) => (...a) => { const m = Orders.pack(k, a
 // orders that are more than one thing at once
 Object.assign(Sim.prototype, {
   trains(b, id) { if (!b) return false; const p = this.P[b.o], d = Object.hasOwn(U, id) ? U[id] : Object.hasOwn(T, id) ? T[id] : null; if (id[0] === '@') return b.t === 'hall' && !!CHARTER[p.age + 1] && CHARTER[p.age + 1].some(c => '@' + c.id === id); return !!d && d.at === b.t && !(d.house && d.house !== p.house); },
-  hold(us, on) { for (const u of us) { u.hold = on; if (on) this.stop(u); } },
   bring(us) { for (const u of us) if (u.ca && u.k === 'gather') u.home = 1; },
   relic(u, id) { if (u.t !== 'monk' || u.in) return; this.stop(u); u.k = 'relic'; u.tg = id; },
   // the first takes this farm, the rest look for others close by
