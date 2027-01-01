@@ -1,1 +1,1 @@
-const RELEASE = '482dce956547';
+const RELEASE = '6778b88e2605';
