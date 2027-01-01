@@ -287,7 +287,7 @@ class Sim {
     const dx = gx - u.x, dy = gy - u.y, d = hypot(dx, dy), here = this.tile(u.x, u.y); let v = (sp || this.sp(u).spd) * DT * (this.ter[here] === 2 ? .6 : 1); u.mv = 1;
     if (d <= v + .02) { u.x = gx; u.y = gy; u.pi++; if (u.pi >= u.path.length) { u.mv = 0; return true; } return false; }
     const nx = u.x + dx / d * v, ny = u.y + dy / d * v, nk = this.tile(nx, ny);
-    if (nk !== here && !this.open(nk, u.o)) { const oc = this.occ[nk], b = oc && this.byId.get(oc); if (b && isMil(u.t) && u.k !== 'explore' && !this.ally(b.o, u.o)) { u.breach = b.id; u.mv = 0; return false; } if (this.open(here, u.o)) { u.path = null; u.mv = 0; u.wait = this.t + .3; return false; } }
+    if (nk !== here && !this.open(nk, u.o)) { const oc = this.occ[nk], b = oc && this.byId.get(oc); if (b && isMil(u.t) && u.k !== 'explore' && !this.ally(b.o, u.o)) { u.breach = b.id; u.mv = 0; return false; } if (this.open(here, u.o)) { /* caught on a corner: step back towards the middle of this tile and look again */ const ox = (here % N + .5 - u.x) * .4, oy = ((here / N | 0) + .5 - u.y) * .4; u.x += ox; u.y += oy; u.path = null; u.mv = 0; u.wait = this.t + .3; return false; } }
     u.x = nx; u.y = ny; u.f = atan2(dx, dy);
     if (this.t - u.st > 1.6) { if (hypot(u.x - u.sx, u.y - u.sy) < .35) { u.path = null; u.jam = (u.jam || 0) + 1; u.mv = 0; if (u.jam > 3) { u.jam = 0; return true; } return false; } u.jam = 0; u.st = this.t; u.sx = u.x; u.sy = u.y; }
     return false;
