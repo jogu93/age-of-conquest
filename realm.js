@@ -40,7 +40,7 @@ const REALM = {
   SHOP: [{ u: 'spear', n: 3, c: 30, from: 0 }, { u: 'sword', n: 3, c: 40, from: 0 }, { u: 'archer', n: 3, c: 45, from: 3 }, { u: 'knight', n: 2, c: 60, from: 6 }],
   fresh(house, diff, seed) {
     const R = { v: 1, house, diff, seed, season: 0, gold: 40, host: { spear: 3, sword: 2 }, own: {}, fort: {}, riv: {}, plan: [], queue: [], war: null, wars: 0, log: [], over: null, at: 0, won: 0 }; for (const r of REGIONS) { R.own[r.id] = r.home || r.with || null; R.fort[r.id] = r.home ? 1 : 0; } R.fort.carr = 2;
-    for (const h of Object.keys(HOUSES)) if (h !== house) R.riv[h] = { host: 5 + diff, truce: 0, dead: 0 }; this.plan(R); return R;
+    for (const h of Object.keys(HOUSES)) if (h !== house) R.riv[h] = { host: 5 + tough(diff), truce: 0, dead: 0 }; this.plan(R); return R;
   },
   good: R => R && R.v === 1 && HOUSES[R.house] && R.own && R.riv && R.host && Array.isArray(R.plan) && Array.isArray(R.queue) ? R : null,
   rnd(R) { R.seed = R.seed + 0x6D2B79F5 | 0; return rngOf(R.seed)(); },
@@ -60,12 +60,12 @@ const REALM = {
   lead(R) { let b = R.house, n = 0; for (const h of Object.keys(HOUSES)) { const k = this.n(R, h); if (k > n) { n = k; b = h; } } return b; },
   // every rival decides in the open where it will march when the season ends
   plan(R) {
-    R.plan = []; const lead = this.lead(R); let onYou = 0; const cap = R.diff ? 2 : 1;
+    R.plan = []; const lead = this.lead(R); let onYou = 0; const cap = tough(R.diff) > 0 ? 2 : 1;
     for (const h of Object.keys(R.riv).sort(() => this.rnd(R) - .5)) {
       const q = R.riv[h]; if (q.dead) continue; let best = null, bs = .35;
       for (const from of this.lands(R, h)) for (const to of LAND.adj[from]) {
         const o = R.own[to]; if (o === h || (o === R.house && (q.truce || onYou >= cap))) continue; const d = this.defence(R, to) * (o === R.house ? .75 : 1); if (q.host < d * .85) continue;
-        let s = Math.min(1.2, q.host / d * .5) + this.rnd(R) * .5; if (!o) s += .25; if (RG[to].crown) s += .45; if (o === lead && this.n(R, o) > 4) s += .2 + R.diff * .15; if (o === R.house) s += R.diff * .18 + (this.n(R, o) >= 8 ? .5 : 0); if (RG[to].home === h) s += .5; if (R.plan.some(p => p.to === to)) s -= .3; if (s > bs) { bs = s; best = { h, from, to }; }
+        let s = Math.min(1.2, q.host / d * .5) + this.rnd(R) * .5; if (!o) s += .25; if (RG[to].crown) s += .45; if (o === lead && this.n(R, o) > 4) s += .2 + tough(R.diff) * .15; if (o === R.house) s += tough(R.diff) * .18 + (this.n(R, o) >= 8 ? .5 : 0); if (RG[to].home === h) s += .5; if (R.plan.some(p => p.to === to)) s -= .3; if (s > bs) { bs = s; best = { h, from, to }; }
       }
       if (best) { R.plan.push(best); if (R.own[best.to] === R.house) onYou++; }
     }
@@ -99,7 +99,7 @@ const REALM = {
   },
   next(R) {
     if (this.check(R)) return; const w = R.queue.shift(); if (w) { R.war = { id: ++R.wars, ...w }; return; }
-    R.season++; R.gold += this.income(R); R.host = this.trim(R, R.host, 0); for (const h in R.riv) { const q = R.riv[h], n = this.n(R, h); if (q.truce) q.truce--; if (!q.dead) q.host = Math.min([20, 26, 34][R.diff], 9 + n * 2.2, q.host + (1.3 + n * .5) * [.9, 1.1, 1.35][R.diff]); } if (!this.size(R.host)) { R.host = { spear: 3 }; this.say(R, 'Three stragglers made it home. They are your host now.'); } this.plan(R);
+    R.season++; R.gold += this.income(R); R.host = this.trim(R, R.host, 0); for (const h in R.riv) { const q = R.riv[h], n = this.n(R, h); if (q.truce) q.truce--; if (!q.dead) q.host = Math.min([20, 26, 34, 16][R.diff], 9 + n * 2.2, q.host + (1.3 + n * .5) * [.9, 1.1, 1.35, .75][R.diff]); } if (!this.size(R.host)) { R.host = { spear: 3 }; this.say(R, 'Three stragglers made it home. They are your host now.'); } this.plan(R);
   },
   check(R) { const me = this.n(R, R.house); if (!me) R.over = { won: 0, by: null }; else if (me >= this.GOAL && R.own.carr === R.house || Object.values(R.riv).every(q => q.dead)) R.over = { won: 1 }; else for (const h in R.riv) if (R.own.carr === h && this.n(R, h) >= this.GOAL) R.over = { won: 0, by: h }; if (R.over) { R.queue = []; R.plan = []; } return !!R.over; },
   captains(R) { const w = R.war, me = this.might(R) * .8, foe = w.foes.reduce((n, h) => n + (h === 'free' || h === w.owner ? 0 : R.riv[h].host * .9), 0); return w.k === 'attack' ? this.odds(me, this.defence(R, w.to) + foe) : this.odds(this.defence(R, w.to) * .85, foe); },
@@ -111,19 +111,19 @@ const REALM = {
     const you = { house: R.house, team: 0, human: 1, name: HOUSES_TEXT[R.house].name, age, fx: g.fx, res: def ? g.res.map(v => v + 100) : g.res, base: def ? base[R.fort[w.to]] : 'hall', units: { villager: 5 + (age - 1) * 4 + (def ? 3 : 0), scout: 1, ...R.host } };
     const foes = w.foes.map((h, i) => {
       if (def) return { house: h, team: 1, name: HOUSES_TEXT[h].name, age: this.age(this.n(R, h)), fx: this.gifts(R, h).fx, base: 'none' };
-      if (h === 'free') { const a = r.crown ? 2 : Math.min(2, age); return { house: kind, team: i + 1, name: `${r.n} militia`, lord: 'free', col: '#aab0bd', age: a, maxAge: r.crown ? 3 : 2, strength: .8 + R.diff * .1, style: 'hold', base: base[R.fort[w.to]], units: { villager: 6 + (a - 1) * 4, ...this.column(this.defence(R, w.to), a) } }; }
+      if (h === 'free') { const a = r.crown ? 2 : Math.min(2, age); return { house: kind, team: i + 1, name: `${r.n} militia`, lord: 'free', col: '#aab0bd', age: a, maxAge: r.crown ? 3 : 2, strength: .8 + tough(R.diff) * .1, style: 'hold', base: base[R.fort[w.to]], units: { villager: 6 + (a - 1) * 4, ...this.column(this.defence(R, w.to), a) } }; }
       const n = this.n(R, h), a = this.age(n), q = this.gifts(R, h), own = h === w.owner; return { house: h, team: i + 1, name: HOUSES_TEXT[h].name, age: a, fx: q.fx, res: q.res, strength: clamp(.9 + n * .025, .9, 1.15), style: RIVAL_LORDS[h].style, base: own ? base[Math.max(a > 1 ? 1 : 0, R.fort[w.to])] : 'hall', units: { villager: 5 + (a - 1) * 5, scout: 1, ...this.column(own ? this.defence(R, w.to) : R.riv[h].host * .8, a) } };
     });
     return { skirmish: !def, size: def ? 60 : [0, 60, 72, 80][foes.length], seed: R.seed ^ w.id * 99991, map: r.map, diff: R.diff, relics: def ? 0 : 2 + foes.length, wonders: false, players: [you, ...foes], realm: { id: w.id, k: w.k, to: w.to, n: r.n, sent: 0, foes: def ? w.foes.map(h => ({ w: R.riv[h].host, age: this.age(this.n(R, h)) })) : [] } };
   },
   // a host needs roofs, or nobody can be trained until the houses are up
-  settleIn(s) { const p = s.P[s.me]; for (const q of s.P) if (q.lord === 'free') q.dif = Math.max(0, s.diff - 1); // farmers, not a rival house
+  settleIn(s) { const p = s.P[s.me]; for (const q of s.P) if (q.lord === 'free') q.dif = s.diff === 3 ? 3 : Math.max(0, s.diff - 1); // farmers, not a rival house
      for (let i = 0; i < 4 && p.cap < p.pop + 6; i++) { const c = s.nearSpot(p.i, 'house', p.home[0], p.home[1], 5, 14, true); if (!c) break; s.addB(p.i, 'house', c[0], c[1], 1); s.link(); s.popAll(); } s.claimAll(); s.look(); return s; },
   // once a game second. Rivals give up with their last Hall; a defence is a clock and four assaults
   second(s) {
     const q = s.o.realm; if (s.over) return null; if (q.k === 'attack') { for (const p of s.P) if (p.i !== s.me && p.alive && p.lost > 3) s.fall(p); return null; }
     if (s.P[s.me].lost > 20) { s.win(-1, 'fall'); return null; } const min = s.t / 60, last = q.sent >= this.WAVES.length; if (min >= this.HOLD || (last && !s.units.some(u => u.w && u.hp > 0))) { s.win(0, 'goals'); return null; }
-    if (!last && min >= this.WAVES[q.sent]) { const k = q.sent++; q.foes.forEach((f, i) => { const un = this.column(Math.max(2, f.w * (.55 + k * .5) * [1.5, 2.7, 3.1][s.diff] / Math.sqrt(q.foes.length)), f.age, 45); if (f.age > 2 && k > 1) un.ram = k - 1; s.wave(i + 1, un, s.me); }); return k + 1; } return null;
+    if (!last && min >= this.WAVES[q.sent]) { const k = q.sent++; q.foes.forEach((f, i) => { const un = this.column(Math.max(2, f.w * (.55 + k * .5) * [1.5, 2.7, 3.1, 1.1][s.diff] / Math.sqrt(q.foes.length)), f.age, 45); if (f.age > 2 && k > 1) un.ram = k - 1; s.wave(i + 1, un, s.me); }); return k + 1; } return null;
   },
   left(s) { const o = {}; for (const u of s.units) if (u.o === s.me && u.hp > 0 && isMil(u.t) && u.t !== 'scout' && u.t !== 'lord' && U[u.t].cls[0] !== 'siege') o[u.t] = (o[u.t] || 0) + 1; return o; }
 };
@@ -142,7 +142,7 @@ const many = t => ({ spear: 'spearmen', sword: 'swordsmen', skirm: 'skirmishers'
 
 function openRealm() { if (!Rm || Rm.over) return newRealm(); rpick = Rm.war ? Rm.war.to : rpick && RG[rpick] ? rpick : null; realmSheet(); }
 function newRealm() {
-  const draw = () => `<p class="lede">Four houses, nineteen regions and one empty throne. Hold Carrow and ten more regions and the crown is yours. Your rivals want it too, and will take it if you let them.</p><h3 class="h">Your house</h3><div class="grid">${Object.keys(HOUSES).map(h => `<button class="pick ${rnew.house === h ? 'on' : ''}" data-h="${h}"><span class="sw" style="background:${HOUSES[h].c}"></span><b>${HOUSES_TEXT[h].name}</b><small>Starts in ${REGIONS.find(r => r.home === h).n}</small><ul>${HOUSES[h].perk.map(p => `<li>${p}</li>`).join('')}</ul></button>`).join('')}</div><h3 class="h">Difficulty</h3><div class="grid three">${DIFF.map((d, i) => `<button class="pick ${rnew.diff === i ? 'on' : ''}" data-d="${i}"><b>${d.n}</b><span class="tag">${d.tag}</span></button>`).join('')}</div><h3 class="h">How it works</h3><p class="lede">March on one region each season. Lead the battle yourself, or send your captains and take your chances. Soldiers who live march with you next time, and every region you hold makes the next battle easier. Defeats stand.</p>`;
+  const draw = () => `<p class="lede">Four houses, nineteen regions and one empty throne. Hold Carrow and ten more regions and the crown is yours. Your rivals want it too, and will take it if you let them.</p><h3 class="h">Your house</h3><div class="grid">${Object.keys(HOUSES).map(h => `<button class="pick ${rnew.house === h ? 'on' : ''}" data-h="${h}"><span class="sw" style="background:${HOUSES[h].c}"></span><b>${HOUSES_TEXT[h].name}</b><small>Starts in ${REGIONS.find(r => r.home === h).n}</small><ul>${HOUSES[h].perk.map(p => `<li>${p}</li>`).join('')}</ul></button>`).join('')}</div><h3 class="h">Difficulty</h3><div class="grid">${LEVELS.map(i => [DIFF[i], i]).map(([d, i]) => `<button class="pick ${rnew.diff === i ? 'on' : ''}" data-d="${i}"><b>${d.n}</b><span class="tag">${d.tag}</span></button>`).join('')}</div><h3 class="h">How it works</h3><p class="lede">March on one region each season. Lead the battle yourself, or send your captains and take your chances. Soldiers who live march with you next time, and every region you hold makes the next battle easier. Defeats stand.</p>`;
   sheet('Conquest', draw(), 'Raise the banner', (k, b) => { if (k === 'pick') { if (b.dataset.h) rnew.house = b.dataset.h; if (b.dataset.d) rnew.diff = +b.dataset.d; const e = $('sheet').querySelector('.in'), y = e.scrollTop; e.innerHTML = draw(); e.scrollTop = y; } if (k === 'go') { Rm = REALM.fresh(rnew.house, rnew.diff, Math.random() * 1e9 | 0); Rm.born = Date.now(); rpick = null; saveRealm(); realmSheet(); } }, 'Back');
 }
 // small ink drawings that say what the ground is like

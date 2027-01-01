@@ -1,6 +1,7 @@
 // The simulation: map, economy, movement, sight, land and war. Knows nothing about drawing or touch.
 const DT = .1, clamp = (v, a, b) => v < a ? a : v > b ? b : v, rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const D8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+const GUARD = 9; // how far from the middle of their area defenders will meet an enemy
 const isMil = t => t !== 'villager' && t !== 'monk';
 
 class Sim {
@@ -156,21 +157,73 @@ class Sim {
   pct(team) { let n = 0; for (const p of this.P) if (p.team === team) n += p.land; return n / this.landAll * 100; }
   popAll() { for (const p of this.P) { p.pop = 0; p.cap = 0; } for (const u of this.units) if (!u.w && u.t !== 'lord') this.P[u.o].pop++; for (const b of this.blds) { if (b.p >= 1 && B[b.t].pop) this.P[b.o].cap += B[b.t].pop; } for (const p of this.P) p.cap = Math.min(POP_MAX, p.cap); }
   // ---------- orders ----------
-  stop(u) { u.k = 'idle'; u.path = null; u.tg = 0; u.hx = u.hy = undefined; u.next = null; u.pa = undefined; }
+  stop(u) { u.k = 'idle'; u.path = null; u.tg = 0; u.hx = u.hy = undefined; u.next = null; u.pa = u.q = u.qw = undefined; u.pace = 0; }
   spread(us, x, y) { const out = [], used = new Set(); const N = this.N, o = us.length ? us[0].o : 0, big = us.length > 1; let r = 0; const q = []; while (q.length < us.length && r < 14) { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r) { const a = (x | 0) + i, b = (y | 0) + j; if (a >= 0 && b >= 0 && a < N && b < N && this.open(b * N + a, o)) q.push(big ? [a + .5, b + .5] : [x, y]); } r++; } q.sort((a, b) => hypot(a[0] - x, a[1] - y) - hypot(b[0] - x, b[1] - y)); const rank = u => U[u.t].cls.includes('siege') || u.t === 'monk' ? 2 : U[u.t].r ? 1 : 0; return us.slice().sort((a, b) => rank(a) - rank(b) || a.id - b.id).map((u, i) => [u, q[Math.min(i, q.length - 1)] || [x, y]]); }
-  move(us, x, y, atk) { us = us.filter(u => !u.in); for (const [u, p] of this.spread(us, x, y)) { this.stop(u); u.k = atk && (isMil(u.t) || u.t === 'monk') ? 'amove' : 'move'; u.x1 = p[0]; u.y1 = p[1]; } }
+  move(us, x, y, atk) {
+    us = us.filter(u => !u.in); const inLine = this.ranks(us), rest = us.filter(u => !inLine.includes(u)), put = (u, p) => { this.stop(u); u.k = atk && (isMil(u.t) || u.t === 'monk') ? 'amove' : 'move'; u.x1 = p[0]; u.y1 = p[1]; u.ff = undefined; if (u.gd) u.gd = { x: p[0], y: p[1], c: [x, y] }; };
+    for (const [u, p] of this.spread(rest, x, y)) put(u, p); if (!inLine.length) return; const m = this.mid(inLine), f = hypot(x - m[0], y - m[1]) > 1.5 ? atan2(x - m[0], y - m[1]) : this.heading(inLine), l = this.slots(inLine, x, y, f); let slow = 0, least = 9;
+    for (const [u, p] of l) { const v = this.sp(u).spd; slow = Math.max(slow, hypot(p[0] - u.x, p[1] - u.y) / v); least = Math.min(least, v); }
+    // whoever is nearer or faster slows down, so that everyone arrives together. Marching past enemies is a dash, each at full speed
+    for (const [u, p] of l) { const d = hypot(p[0] - u.x, p[1] - u.y); put(u, p); u.ff = f; if (atk && slow > 0) u.pace = clamp(d / slow, least * .7, this.sp(u).spd); }
+  }
+  // ---------- formations. u.sh: 0 or nothing, cavalry on the sides; 1, cavalry in front; 2, no formation ----------
+  ranks(us) { const l = us.filter(u => this.P[u.o].human && (isMil(u.t) || u.t === 'monk') && u.sh !== 2); return l.length > 1 ? l : []; }
+  mid(us) { let x = 0, y = 0; for (const u of us) { x += u.x; y += u.y; } return [x / us.length, y / us.length]; }
+  heading(us) { let x = 0, y = 0; for (const u of us) { const f = u.ff ?? u.f ?? 0; x += sin(f); y += cos(f); } return hypot(x, y) < .01 ? 0 : atan2(x, y); }
+  // a place for everyone, facing f: infantry, then archers, then the lord and monks, then siege
+  slots(us, x, y, f) {
+    const N = this.N, o = us[0].o, sh = us[0].sh === 1 ? 1 : 0, c = this.nearest(us, x, y), fx = sin(f), fy = cos(f), fwd = u => u.x * fx + u.y * fy, lat = u => u.x * fy - u.y * fx, g = [[], [], [], [], []];
+    for (const u of us) { const k = U[u.t].cls; g[k[0] === 'siege' ? 4 : u.t === 'monk' || u.t === 'lord' ? 3 : U[u.t].r ? 2 : k[0] === 'cav' ? 1 : 0].push(u); }
+    const cav = g[1], foot = us.length - cav.length, flank = !sh && foot > 0, wide = clamp(Math.ceil(Math.sqrt((foot || cav.length) * 2.4)), 3, 10), out = []; let d = 0, W = 0;
+    const rows = (l, gap) => { l.sort((a, b) => fwd(b) - fwd(a) || a.id - b.id); const w = Math.max(2, Math.round(wide * .9 / gap)); for (let i = 0; i < l.length; i += w) { const r = l.slice(i, i + w).sort((a, b) => lat(a) - lat(b) || a.id - b.id); r.forEach((u, j) => out.push([u, (j - (r.length - 1) / 2) * gap, -d])); W = Math.max(W, (r.length - 1) * gap / 2); d += gap; } };
+    if (!flank) rows(cav, 1.25); rows(g[0], .9); rows(g[2], .9); rows(g[3], 1); rows(g[4], 1.5);
+    if (flank) { cav.sort((a, b) => lat(a) - lat(b) || a.id - b.id); const h = cav.length >> 1, files = cav.length > 6 ? 2 : 1; [cav.slice(0, h), cav.slice(h)].forEach((l, s) => l.sort((a, b) => fwd(b) - fwd(a) || a.id - b.id).forEach((u, i) => out.push([u, (s ? 1 : -1) * (W + 1.3 + i % files * 1.25), -(i / files | 0) * 1.25]))); }
+    let back = 0; for (const q of out) back = Math.min(back, q[2]); // the tapped spot is the middle of the block
+    // only ground that can be walked to from there
+    const sn = ++this.sn, st = this.stamp, q = [this.tile(c[0], c[1])], used = new Set(), R = Math.max(7, W + 5, -back + 4); st[q[0]] = sn; for (let i = 0; i < q.length; i++) { const a = q[i] % N, b = q[i] / N | 0; for (let e = 0; e < 4; e++) { const s = a + D8[e][0], t = b + D8[e][1], k = t * N + s; if (s < 0 || t < 0 || s >= N || t >= N || st[k] === sn || hypot(s + .5 - c[0], t + .5 - c[1]) > R || !this.open(k, o)) continue; st[k] = sn; q.push(k); } }
+    const late = [], res = []; for (const [u, l, w] of out) { const v = w - back / 2, p = [c[0] + fx * v + fy * l, c[1] + fy * v - fx * l], k = this.tile(p[0], p[1]); if (k >= 0 && st[k] === sn) { used.add(k); res.push([u, p]); } else late.push([u, p]); }
+    for (const [u, p] of late) { let b = -1, bd = 1e9; for (const k of q) if (!used.has(k)) { const e = hypot(k % N + .5 - p[0], (k / N | 0) + .5 - p[1]); if (e < bd) { bd = e; b = k; } } used.add(b); res.push([u, b < 0 ? c : [b % N + .5, (b / N | 0) + .5]]); } return res;
+  }
+  // the spot itself if the group can walk there (enemy buildings count as passable: soldiers break through), or else the closest they can get
+  nearest(us, x, y) {
+    const N = this.N, o = us[0].o, c = this.freeNear(x, y, o), to = this.tile(c[0], c[1]), m = this.mid(us); let u = us[0], d = 1e9; for (const q of us) { const e = hypot(q.x - m[0], q.y - m[1]); if (e < d) { d = e; u = q; } }
+    const sn = ++this.sn, st = this.stamp, q = [this.tile(u.x, u.y)]; if (q[0] < 0) return c; st[q[0]] = sn; let b = q[0], bd = 1e9;
+    for (let i = 0; i < q.length; i++) { const k = q[i], a = k % N, e = k / N | 0; if (k === to) return c; if (this.open(k, o)) { const h = hypot(a + .5 - x, e + .5 - y); if (h < bd) { bd = h; b = k; } } for (let j = 0; j < 4; j++) { const s = a + D8[j][0], t = e + D8[j][1], n = t * N + s; if (s < 0 || t < 0 || s >= N || t >= N || st[n] === sn) continue; if (!this.open(n, o)) { const w = this.occ[n] && !this.rk[n] && this.byId.get(this.occ[n]); if (!w || this.ally(w.o, o)) continue; } st[n] = sn; q.push(n); } }
+    return [b % N + .5, (b / N | 0) + .5];
+  }
+  // pick a formation and fall in: here, or wherever they are already walking to
+  form(us, k) { us = us.filter(u => !u.in && (isMil(u.t) || u.t === 'monk')); if (![0, 1, 2].includes(k)) return; for (const u of us) u.sh = k; const l = us.filter(u => !u.pa && ['idle', 'move', 'amove'].includes(u.k) && !u.tg); if (k === 2 || l.length < 2) return; let x = 0, y = 0; for (const u of l) { const p = this.bound(u); x += p[0]; y += p[1]; } this.move(l, x / l.length, y / l.length, l.some(u => u.k !== 'move')); }
+  bound(u) { return u.k === 'move' || u.k === 'amove' ? [u.x1, u.y1] : u.gd ? [u.gd.x, u.gd.y] : [u.x, u.y]; }
   // back and forth between here and there, together, fighting whoever turns up
-  patrol(us, x, y) { us = us.filter(u => !u.in && (isMil(u.t) || u.t === 'monk')); const g = this.nid++; for (const [u, p] of this.spread(us, clamp(x, .5, this.N - .5), clamp(y, .5, this.N - .5))) { const a = [u.x, u.y]; this.stop(u); u.hold = false; u.k = 'amove'; u.x1 = p[0]; u.y1 = p[1]; u.pa = { g, a, b: [p[0], p[1]], leg: 1, w: 0 }; } }
+  patrol(us, x, y) { us = us.filter(u => !u.in && (isMil(u.t) || u.t === 'monk')); if (!us.length) return; const g = this.nid++; x = clamp(x, .5, this.N - .5); y = clamp(y, .5, this.N - .5);
+    const go = (u, a, b, v) => { this.stop(u); u.hold = false; u.gd = u.ff = undefined; u.k = 'amove'; u.x1 = b[0]; u.y1 = b[1]; u.pa = { g, a, b, leg: 1, w: 0 }; u.pace = v; }, l = this.ranks(us), m = l.length ? this.mid(l) : 0;
+    for (const [u, p] of this.spread(us.filter(u => !l.includes(u)), x, y)) go(u, [u.x, u.y], [p[0], p[1]], 0); if (!m) return; const f = atan2(x - m[0], y - m[1]), there = this.slots(l, x, y, f), here = new Map(this.slots(l, m[0], m[1], f)), v = Math.min(...l.map(u => this.sp(u).spd)); for (const [u, p] of there) go(u, here.get(u), p, v);
+  }
   // at one end: wait for the slower ones, then turn round
   turn(u) { const p = u.pa; u.mv = 0; if (!p.w) p.w = this.t; if (this.t - p.w < 1.5 || (this.t - p.w < 15 && this.units.some(q => q.pa && q.pa.g === p.g && q.pa.leg === p.leg && !q.pa.w && q.hp > 0))) return; p.leg = 1 - p.leg; p.w = 0; const to = p.leg ? p.b : p.a; u.x1 = to[0]; u.y1 = to[1]; u.path = null; }
   // how far off its beat a patrolling soldier has strayed
   astray(u) { const { a, b } = u.pa, x = b[0] - a[0], y = b[1] - a[1], k = clamp(((u.x - a[0]) * x + (u.y - a[1]) * y) / (x * x + y * y || 1), 0, 1); return hypot(a[0] + x * k - u.x, a[1] + y * k - u.y); }
-  // hold ground, or go back to chasing
-  stance(us, hold) { for (const u of us) { u.hold = hold; if (hold) this.stop(u); } }
+  // 0 chase, 1 hold still, 2 defend: guard the ground here, or wherever they are walking to
+  stance(us, k) {
+    us = us.filter(u => isMil(u.t) || u.t === 'monk'); for (const u of us) { u.hold = k === 1; if (k !== 2) u.gd = undefined; if (k === 1) this.stop(u); } if (k !== 2 || !us.length) return; this.guard(us);
+  }
+  guard(us) { const at = us.map(u => { if (u.pa) this.stop(u); return this.bound(u); }); let x = 0, y = 0; for (const p of at) { x += p[0]; y += p[1]; } x /= us.length; y /= us.length; us.forEach((u, i) => { u.gd = { x: at[i][0], y: at[i][1], c: [x, y] }; u.hx = u.hy = undefined; }); }
+  // on guard: meet anyone who comes into the area, then go back to the same place in the line
+  onGuard(u) {
+    const g = u.gd, c = g.c, off = (q, r) => hypot(q.x - c[0], q.y - c[1]) > r, e = u.tg && this.byId.get(u.tg);
+    if (e && e.hp > 0 && !e.s && !e.in && !this.ally(e.o, u.o) && !off(e, GUARD + 3) && !off(u, GUARD + 4) && this.sees(u.o, e.x, e.y)) { u.fx = undefined; if (this.fight(u, e, 1) >= 0) return; }
+    if (u.tg) { u.tg = 0; u.path = null; }
+    if ((u.th -= DT) <= 0) { u.th = .5; const d = U[u.t]; let b = null, bs = 1e9; if (d.only !== 'bld' && !off(u, GUARD + 2)) this.around(c[0], c[1], GUARD, q => { if (q.hp <= 0 || this.ally(q.o, u.o) || off(q, GUARD) || !this.sees(u.o, q.x, q.y)) return; let s = hypot(q.x - u.x, q.y - u.y); if (d.vs) for (const k of U[q.t].cls) if (d.vs[k]) s -= d.vs[k] * .15; if (d.rmin && s < d.rmin) s += 20; if (s < bs) { bs = s; b = q; } }); if (b) { u.tg = b.id; u.path = null; return; } }
+    if (!u.path && hypot(u.x - g.x, u.y - g.y) < .35) { if (u.ff !== undefined) u.f = u.ff; u.fx = undefined; return; }
+    u.fx = g.x; u.fy = g.y; if (this.go(u, g.x | 0, g.y | 0, g.x | 0, g.y | 0, 0)) { u.fx = undefined; if (hypot(u.x - g.x, u.y - g.y) > .35) { g.x = u.x; g.y = u.y; } }
+  }
   attack(us, e) { for (const u of us) { if (u.in) continue; if (u.t === 'monk') { if (e.s) continue; this.stop(u); u.k = 'conv'; u.tg = e.id; u.ch = 0; continue; } if (U[u.t].only === 'bld' && !e.s) { this.stop(u); u.k = 'amove'; u.x1 = e.x; u.y1 = e.y; continue; } this.stop(u); u.k = 'atk'; u.tg = e.id; } }
   gather(us, k) { if (!this.rk[k]) return; const taken = new Set(); for (const u of us) { if (u.t !== 'villager' || u.in) continue; let g = k; if (taken.has(k)) { g = this.findRes(u, this.rk[k], k % this.N, k / this.N | 0, 6, taken) ?? k; } taken.add(g); this.stop(u); u.k = 'gather'; u.gi = g; u.gk = this.rk[g]; } }
   farm(u, b) { this.stop(u); u.k = 'farm'; u.tg = b.id; b.w = u.id; }
   build(us, b) { for (const u of us) if (u.t === 'villager' && !u.in) { this.stop(u); u.k = 'build'; u.tg = b.id; } }
+  todo(b, o) { return b.hp > 0 && this.ally(b.o, o) && (b.p < 1 || b.hp < this.bhp(b) * .995); }
+  // add buildings to the end of each villager's list. Whoever isn't building yet starts on the first
+  chain(us, l) { for (const u of us) { if (u.t !== 'villager' || u.in) continue; const at = u.k === 'build' && this.byId.get(u.tg), busy = at && this.todo(at, u.o), q = busy && u.q || []; for (const b of l) if (!(busy && b === at) && !q.includes(b.id) && q.length < 80) q.push(b.id); if (busy) { u.q = q; continue; } const f = this.byId.get(q.shift()); if (f) { this.build([u], f); u.q = q; } } }
   garrison(us, b) { for (const u of us) if (!U[u.t].cls.includes('siege') && !u.in) { const keep = u.k; this.stop(u); u.k = 'enter'; u.tg = b.id; u.was = keep === 'gather' || keep === 'farm' ? keep : 0; } }
   leave(b) { this.P[b.o].bell = 0; if (!b.g) return; for (const id of b.g) { const u = this.byId.get(id); if (!u) continue; u.in = 0; const a = this.rnd() * 6.28, f = this.freeNear(b.cx + cos(a) * (b.s / 2 + .7), b.cy + sin(a) * (b.s / 2 + .7), u.o); u.x = u.px = f[0]; u.y = u.py = f[1]; u.k = 'idle'; u.path = null; if (u.t === 'villager' && u.gk) this.again(u); } b.g = []; }
   // the bell: everyone who works runs to the nearest Hall, tower or castle with room
@@ -280,17 +333,17 @@ class Sim {
     const f = this['u_' + u.k]; if (f) f.call(this, u); else u.k = 'idle';
   }
   u_idle(u) {
-    u.mv = 0; if (u.t === 'villager') { if (u.ca && u.cr !== undefined && !this.P[u.o].human) { } return; } if (u.t === 'monk') return this.tend(u);
+    u.mv = 0; if (u.t === 'villager') { if (u.ca && u.cr !== undefined && !this.P[u.o].human) { } return; } if (u.t === 'monk') return this.tend(u); if (u.gd) return this.onGuard(u);
     const e = u.tg && this.byId.get(u.tg); if (e && e.hp > 0 && !this.ally(e.o, u.o)) { const hx = u.hx ?? u.x, hy = u.hy ?? u.y; if (u.hold ? this.fight(u, e, 0) !== 1 : (hypot(u.x - hx, u.y - hy) > 9 || this.fight(u, e, 1) < 0 || (!e.s && !this.sees(u.o, e.x, e.y)))) { u.tg = 0; u.path = null; } return; }
     u.tg = 0; if ((u.th -= DT) <= 0) { u.th = .5; const q = this.seek(u, u.hold ? Math.max(this.sp(u).r, 1.5) : Math.max(6, this.sp(u).r + 1.5)); if (q && !(q.s && !u.w && this.P[u.o].human && !U[u.t].r)) { u.tg = q.id; if (u.hx === undefined) { u.hx = u.x; u.hy = u.y; } return; } }
-    if (u.hx !== undefined) { if (hypot(u.x - u.hx, u.y - u.hy) < .8) { u.hx = u.hy = undefined; u.path = null; } else if (this.go(u, u.hx | 0, u.hy | 0, u.hx | 0, u.hy | 0, 0)) { u.hx = u.hy = undefined; } }
+    if (u.hx !== undefined) { if (hypot(u.x - u.hx, u.y - u.hy) < (u.ff === undefined ? .8 : .3)) { u.hx = u.hy = undefined; u.path = null; if (u.ff !== undefined) u.f = u.ff; } else { u.fx = u.hx; u.fy = u.hy; if (this.go(u, u.hx | 0, u.hy | 0, u.hx | 0, u.hy | 0, 0)) { u.hx = u.hy = u.fx = undefined; if (u.ff !== undefined) u.f = u.ff; } } }
   }
   tend(u) { // monks mend whoever is hurt nearby
     if ((u.th -= DT) > 0 && !u.tg) return; u.th = .6; let e = u.tg && this.byId.get(u.tg); if (!e || e.hp >= this.sp(e).hp || hypot(e.x - u.x, e.y - u.y) > 7) { e = null; let bd = 1e9; this.around(u.x, u.y, 6, q => { if (q !== u && this.ally(q.o, u.o) && q.hp < this.sp(q).hp && !U[q.t].cls.includes('siege')) { const d = hypot(q.x - u.x, q.y - u.y); if (d < bd) { bd = d; e = q; } } }); u.tg = e ? e.id : 0; if (!e) return; } u.f = atan2(e.x - u.x, e.y - u.y); e.hp = Math.min(this.sp(e).hp, e.hp + 2.6 * DT * (1 + this.P[u.o].mod.heal)); u.at = this.t; u.th = 0;
   }
-  u_move(u) { u.fx = u.x1; u.fy = u.y1; if (this.go(u, u.x1 | 0, u.y1 | 0, u.x1 | 0, u.y1 | 0, 0)) { u.fx = undefined; this.stop(u); } }
+  u_move(u) { u.fx = u.x1; u.fy = u.y1; if (this.go(u, u.x1 | 0, u.y1 | 0, u.x1 | 0, u.y1 | 0, 0)) { u.fx = undefined; this.stop(u); if (u.ff !== undefined) u.f = u.ff; } }
   // a scout on its own: heads for the nearest big patch nobody has seen, keeps clear of anything that shoots
-  explore(us, on) { for (const u of us) if (u.t === 'scout' && !u.in && on !== (u.k === 'explore')) { this.stop(u); u.hold = false; u.breach = 0; u.xd = on ? [] : undefined; u.x1 = u.xc = undefined; if (on) u.k = 'explore'; } }
+  explore(us, on) { for (const u of us) if (u.t === 'scout' && !u.in && on !== (u.k === 'explore')) { this.stop(u); u.hold = false; u.gd = undefined; u.breach = 0; u.xd = on ? [] : undefined; u.x1 = u.xc = undefined; if (on) u.k = 'explore'; } }
   unseen(o, x, y) { const N = this.N, bit = 1 << o; let n = 0; for (let j = Math.max(0, y - 4); j <= Math.min(N - 1, y + 4); j++) for (let i = Math.max(0, x - 4); i <= Math.min(N - 1, x + 4); i++) if (!(this.seen[j * N + i] & bit)) n++; return n; }
   u_explore(u) {
     const o = u.o, N = this.N; if (!u.xd) u.xd = []; if (u.hp < this.sp(u).hp * .4) return this.scoutHome(u, 'hurt');
@@ -314,10 +367,10 @@ class Sim {
   perils(o) { const l = []; for (const b of this.blds) if (B[b.t].shoot && b.p >= 1 && b.sk & 1 << o && !this.ally(b.o, o)) l.push([b.cx, b.cy, B[b.t].shoot.r + b.s / 2 + 1.5]); for (const q of this.units) if (isMil(q.t) && q.hp > 0 && !q.in && U[q.t].only !== 'bld' && !this.ally(q.o, o) && this.sees(o, q.x, q.y)) l.push([q.x, q.y, (U[q.t].r || 1) + 2.5]); return l; }
   scoutHome(u, why) { const h = this.P[u.o].home, f = this.freeNear(h[0] + 3, h[1] + 3, u.o); this.stop(u); u.xd = u.xc = undefined; u.k = 'move'; u.x1 = f[0]; u.y1 = f[1]; this.ev.push({ k: 'scouted', o: u.o, id: u.id, why, x: u.x, y: u.y }); }
   u_amove(u) {
-    const there = () => { u.fx = u.x1; u.fy = u.y1; if (this.go(u, u.x1 | 0, u.y1 | 0, u.x1 | 0, u.y1 | 0, 0)) { u.fx = undefined; u.pa ? this.turn(u) : this.stop(u); } }; if (u.t === 'monk') return there();
+    const there = () => { u.fx = u.x1; u.fy = u.y1; if (this.go(u, u.x1 | 0, u.y1 | 0, u.x1 | 0, u.y1 | 0, 0, u.pace)) { u.fx = undefined; if (u.pa) this.turn(u); else { this.stop(u); if (u.ff !== undefined) u.f = u.ff; } } }; if (u.t === 'monk') return there();
     if (u.pa) { const d = this.astray(u); if (d > 12) { if (!u.pa.far) { u.pa.far = 1; u.tg = 0; u.path = null; } } else if (d < 7) u.pa.far = 0; if (u.pa.far) return there(); }
     const e = u.tg && this.byId.get(u.tg); if (e && e.hp > 0 && !this.ally(e.o, u.o) && (e.s || this.sees(u.o, e.x, e.y)) && this.rectD(u, e) < Math.max(9, this.sp(u).r + 3)) { u.fx = undefined; if (this.fight(u, e, 1) >= 0) { if (e.s && (u.th -= DT) <= 0) { u.th = 1; const q = this.seek(u, 5); if (q && !q.s) { u.tg = q.id; u.path = null; } } return; } } if (u.tg) { u.tg = 0; u.path = null; }
-    if ((u.th -= DT) <= 0) { u.th = .45; const q = this.seek(u, Math.max(6.5, this.sp(u).r + 1)); if (q && !(q.s && (B[q.t].wall && !u.only || u.pa && !U[u.t].only))) { u.tg = q.id; u.path = null; return; } }
+    if ((u.th -= DT) <= 0) { u.th = .45; const q = this.seek(u, Math.max(6.5, this.sp(u).r + 1)); if (q && !(q.s && (B[q.t].wall && !u.only || u.pa && !U[u.t].only))) { u.tg = q.id; u.path = null; if (!u.pa) u.pace = 0; return; } }
     there();
   }
   u_atk(u) { const e = this.byId.get(u.tg); if (!e || e.hp <= 0 || this.ally(e.o, u.o) || (!e.s && !this.sees(u.o, e.x, e.y))) { const w = e && e.hp > 0; this.stop(u); if (w) { u.k = 'amove'; u.x1 = e.x; u.y1 = e.y; } else if (u.t === 'villager') this.again(u); return; } if (this.fight(u, e, 1) < 0) this.stop(u); }
@@ -341,13 +394,14 @@ class Sim {
   freeFarm(u, R = 14) { let best = null, bd = R; for (const b of this.blds) if (b.o === u.o && b.t === 'farm') { const w = b.w && this.byId.get(b.w); if (w && w !== u && (w.tg === b.id || w.fm === b.id && w.k === 'enter')) continue; const d = hypot(b.cx - u.x, b.cy - u.y); if (d < bd) { bd = d; best = b; } } return best; }
   u_build(u) {
     const b = this.byId.get(u.tg); if (!b || b.o !== u.o && !this.ally(b.o, u.o)) return this.nextJob(u, b); const max = this.bhp(b); if (b.p >= 1 && b.hp >= max) return this.nextJob(u, b);
-    if (this.rectD(u, b) > 1.15 || u.path) { const a = this.go(u, b.x, b.y, b.x + b.s - 1, b.y + b.s - 1, B[b.t].walk ? 0 : 1); if (a < 0 && this.rectD(u, b) > 1.5) this.stop(u); return; } u.mv = 0; u.at = this.t; u.f = atan2(b.cx - u.x, b.cy - u.y);
+    if (this.rectD(u, b) > 1.15 || u.path) { const a = this.go(u, b.x, b.y, b.x + b.s - 1, b.y + b.s - 1, B[b.t].walk ? 0 : 1); if (a < 0 && this.rectD(u, b) > 1.5) u.q && u.q.length ? this.nextJob(u) : this.stop(u); return; } u.mv = 0; u.at = this.t; u.f = atan2(b.cx - u.x, b.cy - u.y);
     if (b.p < 1) { const k = b.nb > 1 ? powr(b.nb, -.28) : 1, g = DT / B[b.t].t * k * (B[b.t].wall && this.P[u.o].house === 'tor' ? 1.3 : 1) * (this.P[u.o].human ? 1 : 1); b.hp = Math.min(max, b.hp + g * max * .92); b.p += g; b.nc = (b.nc || 0) + 1; if (b.p >= 1) { b.p = 1; this.finish(b, u); } }
     else { const c = B[b.t].cost, p = this.P[u.o], tot = c[1] + c[3] + c[2], f = DT * 14 / max; if (p.res[1] < 1) return; p.res[c[3] > c[1] ? 3 : 1] = Math.max(0, p.res[c[3] > c[1] ? 3 : 1] - tot * .4 * f); b.hp = Math.min(max, b.hp + DT * 14); }
   }
   finish(b, u) { const p = this.P[b.o]; b.age = p.age; p.stats.built++; p.stats.made[b.t] = (p.stats.made[b.t] || 0) + 1; this.bldV++; if (B[b.t].claim) this.reclaim = 1; this.ev.push({ k: 'built', t: b.t, o: b.o, x: b.cx, y: b.cy, id: b.id }); this.popAll(); }
   nextJob(u, b) { // after raising something, carry on with whatever it was for
-    this.stop(u); let q = null, bd = 11; for (const c of this.blds) if (c.o === u.o && c.p < 1) { const d = this.rectD(u, c); if (d < bd) { bd = d; q = c; } } if (q) { u.k = 'build'; u.tg = q.id; return; }
+    const l = u.q, work = b && ['farm', 'lumber', 'mine', 'mill'].includes(b.t) ? b.id : u.qw; this.stop(u); u.qw = undefined; while (l && l.length) { const c = this.byId.get(l.shift()); if (c && this.todo(c, u.o)) { u.k = 'build'; u.tg = c.id; u.q = l; u.qw = work; return; } } if (work) b = this.byId.get(work) || b;
+    let q = null, bd = 11; for (const c of this.blds) if (c.o === u.o && c.p < 1) { const d = this.rectD(u, c); if (d < bd) { bd = d; q = c; } } if (q) { u.k = 'build'; u.tg = q.id; return; }
     if (b) { if (b.t === 'farm' && b.hp > 0) { const f = !b.w || !this.byId.get(b.w) || b.w === u.id ? b : this.freeFarm(u, 8); if (f) return this.farm(u, f); } const kinds = { lumber: [1], mine: [3, 4], mill: [2, 5], hall: [2, 5, 1] }[b.t]; if (kinds) for (const k of kinds) { const g = this.findRes(u, k, b.cx, b.cy, 7); if (g != null) { u.k = 'gather'; u.gk = k; u.gi = g; return; } } } if (u.gk) this.again(u);
   }
   u_enter(u) { const b = this.byId.get(u.tg); if (!b || !b.g || b.p < 1 || b.g.length >= B[b.t].hold || !this.ally(b.o, u.o)) { this.stop(u); return; } const a = this.go(u, b.x, b.y, b.x + b.s - 1, b.y + b.s - 1, 1); if (a || this.rectD(u, b) < .9) { if (u.ca && B[b.t].drop) this.put(u); b.g.push(u.id); u.in = b.id; u.path = null; u.mv = 0; } }

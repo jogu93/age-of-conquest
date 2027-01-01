@@ -17,19 +17,19 @@ const Modes = {
   },
   // once a game second
   tick(s) {
-    const m = this.of(s); if (m === 'classic' || s.over) return; const g = s.md || (s.md = { n: 0, hold: null, next: [300, 270, 240][s.diff] });
+    const m = this.of(s); if (m === 'classic' || s.over) return; const g = s.md || (s.md = { n: 0, hold: null, next: [300, 270, 240, 330][s.diff] });
     if (m === 'relics') {
       const c = {}; let lead = null; for (const p of s.P) if (p.alive) c[p.team] = (c[p.team] || 0) + (p.relics || 0); for (const p of s.P) if (p.alive && c[p.team] >= RELIC_NEED) lead = p.team;
       if (lead === null) g.hold = null; else if (!g.hold || g.hold.team !== lead) { g.hold = { team: lead, s: 0 }; s.ev.push({ k: 'hold', team: lead }); } else if (++g.hold.s >= RELIC_MIN * 60) s.win(lead, 'relics');
     }
     if (m === 'waves') {
-      const foes = s.P.filter(p => p.none); if (g.n < WAVE_N) { if (s.t >= g.next) { g.n++; g.next = s.t + [120, 110, 100][s.diff]; this.send(s, foes, g.n); s.ev.push({ k: 'wave', n: g.n }); } }
+      const foes = s.P.filter(p => p.none); if (g.n < WAVE_N) { if (s.t >= g.next) { g.n++; g.next = s.t + [120, 110, 100, 130][s.diff]; this.send(s, foes, g.n); s.ev.push({ k: 'wave', n: g.n }); } }
       else if (!s.units.some(u => u.hp > 0 && s.P[u.o].none)) s.win(s.P[0].team, 'waves');
     }
   },
   army(n, diff) { // who comes in wave n
-    const k = Math.round((4 + n * 3) * [.75, 1, 1.35][diff]), horse = n % 5 === 0, mix = horse ? (n > 6 ? { knight: 5, scout: 2 } : { scout: 1 }) : n < 3 ? { sword: 2, spear: 1 } : n < 6 ? { sword: 3, spear: 2, archer: 3, scout: 1 } : n < 9 ? { sword: 4, spear: 2, archer: 4, knight: 2 } : { sword: 4, spear: 2, archer: 4, knight: 4 };
-    const all = Object.values(mix).reduce((a, b) => a + b, 0), un = {}; for (const t in mix) un[t] = Math.max(1, Math.round(k * mix[t] / all)); if (n >= 4 && !horse) un.ram = 1 + (n > 7) + (n > 10); if (n >= 7 && n % 2) un.catapult = 1 + (n > 9); if (n === WAVE_N) un.trebuchet = 1 + diff; return un;
+    const k = Math.round((4 + n * 3) * [.75, 1, 1.35, .55][diff]), horse = n % 5 === 0, mix = horse ? (n > 6 ? { knight: 5, scout: 2 } : { scout: 1 }) : n < 3 ? { sword: 2, spear: 1 } : n < 6 ? { sword: 3, spear: 2, archer: 3, scout: 1 } : n < 9 ? { sword: 4, spear: 2, archer: 4, knight: 2 } : { sword: 4, spear: 2, archer: 4, knight: 4 };
+    const all = Object.values(mix).reduce((a, b) => a + b, 0), un = {}; for (const t in mix) un[t] = Math.max(1, Math.round(k * mix[t] / all)); if (n >= 4 && !horse) un.ram = 1 + (n > 7) + (n > 10); if (n >= 7 && n % 2) un.catapult = 1 + (n > 9); if (n === WAVE_N) un.trebuchet = 1 + Math.max(0, tough(diff)); return un;
   },
   send(s, foes, n) {
     const un = this.army(n, s.diff), to = s.P.findIndex(p => p.human); foes.forEach((p, i) => { p.age = n < 4 ? 1 : n < 7 ? 2 : n < 10 ? 3 : 4; if (n === 5) Object.assign(p.tech, { blade1: 1, mail1: 1, arrow1: 1 }); if (n === 9) Object.assign(p.tech, { blade2: 1, mail2: 1, arrow2: 1 }); s.retech(p); const part = {}; for (const t in un) { const c = Math.floor(un[t] / foes.length) + (i < un[t] % foes.length ? 1 : 0); if (c) part[t] = c; } s.wave(p.i, part, to); });
@@ -46,7 +46,7 @@ function modeGoal(s) {
   const m = Modes.of(s), g = s.md, me = s.P[s.me]; if (m === 'classic') return null;
   if (m === 'relics') { if (g && g.hold) return [g.hold.team === me.team ? 'Protect your relics' : 'Take a relic back or lose', `${modeClock(s, RELIC_MIN * 60 - g.hold.s)} left`]; const n = s.P.filter(p => s.ally(p.i, s.me)).reduce((a, p) => a + (p.relics || 0), 0); return [`Collect ${RELIC_NEED} relics`, `${n} of ${RELIC_NEED}`]; }
   if (m === 'race') return ['Build the Great Cathedral', me.age < 4 ? 'Reach the Age of Crowns first' : 'Save 900 of everything'];
-  if (m === 'waves') { if (g && g.n >= WAVE_N) return ['Defeat the last wave', `${s.units.filter(u => s.P[u.o].none).length} enemies left`]; return [g && g.n ? `Wave ${g.n} of ${WAVE_N}` : 'Prepare your defences', `Next wave in ${modeClock(s, (g ? g.next : [300, 270, 240][s.diff]) - s.t)}`]; }
+  if (m === 'waves') { if (g && g.n >= WAVE_N) return ['Defeat the last wave', `${s.units.filter(u => s.P[u.o].none).length} enemies left`]; return [g && g.n ? `Wave ${g.n} of ${WAVE_N}` : 'Prepare your defences', `Next wave in ${modeClock(s, (g ? g.next : [300, 270, 240, 330][s.diff]) - s.t)}`]; }
 }
 const modeRules = m => ({ classic: `Defeat every rival, hold ${DOM_PCT}% of the land for ${DOM_MIN} minutes, or build a Great Cathedral and protect it for ${WONDER_MIN} minutes.`, relics: `Use monks to bring relics to your Abbey. Keep ${RELIC_NEED} of the ${RELIC_N} for ${RELIC_MIN} minutes to win. Destroying an Abbey drops its relics.`, race: `Build a Great Cathedral and protect it for ${WONDER_MIN} minutes before a rival does.`, waves: `Survive ${WAVE_N} waves. Losing your last Hall ends the battle unless you build another within two minutes.` })[m] + (m === 'relics' || m === 'race' ? ' Defeating every rival also wins.' : '');
 

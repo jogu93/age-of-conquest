@@ -7,6 +7,11 @@
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--ink);color:var(--vell);font:500 16px/1.35 "Alegreya Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
 #world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+/* Added to the iPhone Home Screen: iOS softens a strip just under the status bar, so start below it, and it lays the page out a status bar short unless the page asks for the whole screen */
+@media (display-mode:standalone),(display-mode:fullscreen){
+ :root{--st:calc(env(safe-area-inset-top,0px) + min(28px,env(safe-area-inset-top,0px)))}
+ html,body{height:min(100vh,calc(100dvh + env(safe-area-inset-top,0px)))}
+}
 h1,h2,h3{font-family:"Almendra",Georgia,serif;font-weight:700;line-height:1;margin:0}
 p{margin:0}
 button{font:700 16px/1.1 "Alegreya Sans",system-ui,sans-serif;color:var(--vell);background:var(--ink3);border:0;border-radius:8px;min-height:44px;padding:8px 12px;cursor:pointer;touch-action:manipulation}
@@ -44,6 +49,7 @@ svg{display:block}
 #bspeed{font-size:17px}#bspeed.p{background:var(--red)}
 #goal{position:absolute;right:calc(var(--sr) + 8px);top:calc(var(--st) + 98px);max-width:min(56vw,300px);background:var(--ink);font-size:15px;line-height:1.2;text-align:right;padding:7px 11px}
 #goal small{display:block;color:var(--gilt);font-weight:700;font-size:14px;margin-top:2px}
+#order{position:absolute;inset:0;overflow:hidden}#order b{border:2px solid var(--ink);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:14px;background:var(--gilt);color:var(--ink);font-size:17px;line-height:24px;text-align:center}
 #groups{position:absolute;left:calc(var(--sl) + 8px);bottom:calc(var(--ph,170px) + 10px);display:flex;gap:7px}
 #groups button{width:46px;height:46px;padding:0;background:var(--ink);font-size:20px;font-weight:800;position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #groups .on{background:var(--ink3);box-shadow:0 0 0 2px var(--gilt)}#groups .new{color:var(--gilt);border:2px dashed var(--gilt)}
@@ -58,7 +64,7 @@ svg{display:block}
 #say b{display:block;font-weight:800;color:#a4311d}
 
 /* command panel */
-#panel{position:absolute;left:0;right:0;bottom:0;background:var(--ink);border-top:2px solid var(--gilt);padding:0 0 var(--sb)}
+#panel{position:absolute;left:0;right:0;bottom:0;background:var(--ink);border-top:2px solid var(--gilt);padding:0 0 max(0px,calc(var(--sb) - 16px))}
 #phead{display:flex;align-items:center;gap:10px;padding:8px calc(var(--sr) + 10px) 6px calc(var(--sl) + 12px);min-height:50px}
 #phead h3{font-size:22px;white-space:nowrap}
 #phead p{font-size:14.5px;line-height:1.2;color:var(--soft);flex:1}
@@ -73,7 +79,7 @@ svg{display:block}
 .it.wide{width:158px;align-items:flex-start;text-align:left;padding:8px 10px;justify-content:space-between}
 .it.wide b{font-size:16px;font-weight:800}.it.wide small{font-size:14px;line-height:1.15;color:var(--soft);font-weight:500}
 .it.age{background:var(--gilt);color:var(--ink)}.it.age small{color:#4b3a10}.it.age .c{color:var(--ink)}.it.age .c .no{color:#a51d08}.it.age.off{background:#8f7434}
-.it.act{width:74px;justify-content:center;gap:5px;padding:6px 4px}.it.act svg{width:30px;height:30px}.it.act.on{background:var(--gilt);color:var(--ink)}
+.it.act{width:clamp(63px,20vw - 14px,74px);justify-content:center;gap:5px;padding:6px 4px}.it.act svg{width:30px;height:30px}.it.act.on{background:var(--gilt);color:var(--ink)}
 .q{flex:none;display:flex;gap:5px;align-items:center;padding-right:4px}
 .q button{width:56px;height:88px;padding:0;background:var(--ink3);position:relative;overflow:hidden;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .q button img{width:46px;height:42px;object-fit:contain}.q button i{position:absolute;left:0;bottom:0;height:5px;background:var(--gilt);width:0}

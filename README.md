@@ -8,7 +8,7 @@ A medieval real-time strategy game for iPhone that runs in the browser. Gather, 
 - **Skirmish.** Four houses, four kinds of land, one to three rivals, and four modes: Classic, Relic hunt, Cathedral race and Last stand.
 - **Daily challenge.** One battle a day, the same for everyone, with a score.
 - **Two players.** Two phones on the same Wi-Fi scan each other's QR codes and play each other directly, with no server and no internet.
-- **Three difficulties.** Squire (hard), Knight (harder) and Conqueror (brutal).
+- **Four difficulties.** Page (moderate), Squire (hard), Knight (harder) and Conqueror (brutal).
 
 Open the site once while online and it saves itself for offline play. On an iPhone, use Safari, then Share, then Add to Home Screen.
 
@@ -18,7 +18,7 @@ Plain HTML, CSS and JavaScript with no build step. All art is built from code an
 
 | File | What is in it |
 | --- | --- |
-| `data.js` | Every cost, strength and time, and the three difficulty levels |
+| `data.js` | Every cost, strength and time, and the four difficulty levels |
 | `story.js` | The first campaign: cast, chapters, missions, choices, endings |
 | `story2.js` | The second campaign, and the list of both |
 | `sim.js` | The battle itself: map, economy, paths, sight, land, combat, saving |

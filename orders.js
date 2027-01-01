@@ -4,8 +4,8 @@
 // u units of yours, v one unit of yours, b a building of yours, a one of yours or an ally's, e any unit or building,
 // n number, f yes or no, s short name, t list of tiles. '+' first: the method also wants to know which player asks.
 const ORDERS = {
-  move: 'unnf', attack: 'ue', gather: 'un', farms: 'ub', build: 'ua', garrison: 'ua', stop: '+u', stance: 'uf', explore: 'uf', patrol: 'unn', bring: 'u', relic: 'vn',
-  place: '+snnu', wall: '+stu', raze: 'b', queue: 'bs', unqueue: 'bns', rally: 'bnnn', leave: 'b', trade: '+nf', bell: '+f', resign: '+'
+  move: 'unnf', attack: 'ue', gather: 'un', farms: 'ub', build: 'ua', chain: '+ua', garrison: 'ua', stop: '+u', stance: 'un', form: 'un', explore: 'uf', patrol: 'unn', bring: 'u', relic: 'vn',
+  place: '+snnuf', wall: '+stuf', raze: 'b', queue: 'bs', unqueue: 'bns', rally: 'bnnn', leave: 'b', trade: '+nf', bell: '+f', resign: '+'
 };
 // what can be told in advance to be impossible, so a second phone need not be troubled. '' means fine
 const DOUBT = {
@@ -33,16 +33,17 @@ const Do = new Proxy({}, { get: (_, k) => (...a) => { const m = Orders.pack(k, a
 // orders that are more than one thing at once
 Object.assign(Sim.prototype, {
   trains(b, id) { if (!b) return false; const p = this.P[b.o], d = Object.hasOwn(U, id) ? U[id] : Object.hasOwn(T, id) ? T[id] : null; if (id[0] === '@') return b.t === 'hall' && !!CHARTER[p.age + 1] && CHARTER[p.age + 1].some(c => '@' + c.id === id); return !!d && d.at === b.t && !(d.house && d.house !== p.house); },
+  do_chain(o, us, b) { this.chain(us, [b]); },
   bring(us) { for (const u of us) if (u.ca && u.k === 'gather') u.home = 1; },
   relic(u, id) { if (u.t !== 'monk' || u.in) return; this.stop(u); u.k = 'relic'; u.tg = id; },
   // the first takes this farm, the rest look for others close by
   farms(us, b) { if (b.t !== 'farm') return; let why = '', n = 0; for (const u of us) { if (u.t !== 'villager' || u.in) continue; let f = n++ ? this.freeFarm(u, 9) : b; if (f === b && b.w) { const w = this.byId.get(b.w); if (w && w !== u && w.tg === b.id) { f = this.freeFarm(u, 9); if (!f) why = 'Somebody already works that farm'; } } if (f) this.farm(u, f); } return why; },
   rally(b, x, y, rk) { b.rx = clamp(x, .5, this.N - .5); b.ry = clamp(y, .5, this.N - .5); b.rk = rk; },
   raze(b) { if (b.p < 1) this.pay(b.o, this.cost(b.o, b.t), -(1 - b.p)); this.drop(b); },
-  do_place(o, t, x, y, us) { if (!Object.hasOwn(B, t) || !Number.isInteger(x) || !Number.isInteger(y)) return 'Not there'; return this.place(o, t, x, y, us); },
-  do_wall(o, t, l, us) { if (!Object.hasOwn(B, t) || !B[t].wall) return 'Not there'; let why = '', first = null; for (const [x, y] of l) { const r = this.place(o, t, x, y, null); if (typeof r === 'string') why = r; else first = first || r; } if (first) this.build(us, first); return why; },
+  do_place(o, t, x, y, us, chain) { if (!Object.hasOwn(B, t) || !Number.isInteger(x) || !Number.isInteger(y)) return 'Not there'; const b = this.place(o, t, x, y, chain ? null : us); if (chain && typeof b !== 'string') this.chain(us, [b]); return b; },
+  do_wall(o, t, l, us, chain) { if (!Object.hasOwn(B, t) || !B[t].wall) return 'Not there'; let why = ''; const made = []; for (const [x, y] of l) { const r = this.place(o, t, x, y, null); if (typeof r === 'string') why = r; else made.push(r); } if (made.length) chain ? this.chain(us, made) : this.build(us, made[0]); return why; },
   do_trade(o, r, buy) { return [0, 1, 3].includes(r) ? this.trade(o, r, buy) : 'Not here'; },
-  do_stop(o, us) { for (const u of us) if (!u.in) this.stop(u); },
+  do_stop(o, us) { for (const u of us) if (!u.in) this.stop(u); const g = us.filter(u => u.gd && !u.in); if (g.length) { for (const u of g) u.gd = undefined; this.guard(g); } },
   do_resign(o) { this.fall(this.P[o]); },
   do_bell(o, on) { on ? this.bell(o) : this.allOut(o); }
 });

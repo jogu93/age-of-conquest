@@ -98,12 +98,15 @@ const HOUSES = {
 };
 const HMOD = { mare: { farm: .12 }, bough: { wood: .15 }, tor: { stone: .25 }, gild: { gold: .15 } };
 
-// Hard, harder, hardest. gather: how fast rivals work compared with you.
+// Hard, harder, hardest, and a gentler one at the end. gather: how fast rivals work compared with you.
 const DIFF = [
   { n: 'Squire', tag: 'Hard', d: 'Rivals work at your pace. Expect the first big attack around minute 8.', gather: 1, first: 7.2, every: 3.2, size: 1, vill: [15, 23, 29, 32], ageAt: [13, 21, 27], think: 1.4, smart: 0, raid: 0, you: 1 },
   { n: 'Knight', tag: 'Harder', d: 'Rivals work 15% faster, raid your farms and train soldiers to beat yours.', gather: 1.15, first: 5.6, every: 2.5, size: 1.25, vill: [18, 28, 36, 40], ageAt: [15, 25, 32], think: 1, smart: 1, raid: 1, you: 1 },
-  { n: 'Conqueror', tag: 'Brutal', d: 'Rivals work 20% faster, start richer, attack early and strike whenever you look weak.', gather: 1.2, first: 4.3, every: 1.9, size: 1.5, vill: [22, 36, 44, 46], ageAt: [14, 24, 32], think: .5, smart: 3, raid: 2, you: 1 }
+  { n: 'Conqueror', tag: 'Brutal', d: 'Rivals work 20% faster, start richer, attack early and strike whenever you look weak.', gather: 1.2, first: 4.3, every: 1.9, size: 1.5, vill: [22, 36, 44, 46], ageAt: [14, 24, 32], think: .5, smart: 3, raid: 2, you: 1 },
+  // kept last, because saved games remember a level by its place in this list. LEVELS is the order people see
+  { n: 'Page', tag: 'Moderate', d: 'Rivals work 20% slower than you. Expect the first attack around minute 10, and smaller armies.', gather: .8, first: 9.5, every: 4.2, size: .7, vill: [12, 19, 24, 27], ageAt: [11, 18, 24], think: 2, smart: 0, raid: 0, you: 1 }
 ];
+const LEVELS = [3, 0, 1, 2], tough = d => d === 3 ? -1 : d;
 const MAPS = {
   vale: { n: 'Open vale', d: 'Wide fields and a few lakes. Cavalry country.' }, weald: { n: 'Deep weald', d: 'Thick forest that hides attackers.' },
   fords: { n: 'River fords', d: 'One river with a few crossings.' }, tors: { n: 'High tors', d: 'Steep hills and rich mines.' }
