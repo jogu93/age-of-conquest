@@ -81,13 +81,13 @@ class Sim {
   freeNear(x, y, o, max = 12) { const N = this.N, cx = clamp(x | 0, 0, N - 1), cy = clamp(y | 0, 0, N - 1); if (this.open(cy * N + cx, o)) return [x, y]; for (let r = 1; r < max; r++) { let best = null, bd = 1e9; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const a = cx + i, b = cy + j; if (a < 0 || b < 0 || a >= N || b >= N || !this.open(b * N + a, o)) continue; const d = Math.hypot(a + .5 - x, b + .5 - y); if (d < bd) { bd = d; best = [a + .5, b + .5]; } } if (best) return best; } return [x, y]; }
   // can a building stand here? returns '' or the reason it can't
   siteBad(o, t, x, y) {
-    const d = B[t], N = this.N, p = this.P[o]; if (x < 1 || y < 1 || x + d.s > N - 1 || y + d.s > N - 1) return 'Too close to the edge of the world'; let own = 0, lo = 9, hi = -9;
+    const d = B[t], N = this.N, p = this.P[o]; if (x < 1 || y < 1 || x + d.s > N - 1 || y + d.s > N - 1) return 'Too close to the map edge'; let own = 0, lo = 9, hi = -9;
     for (let j = y; j < y + d.s; j++) for (let i = x; i < x + d.s; i++) {
-      const k = j * N + i; if (p.human && !this.setup && !(this.seen[k] & 1 << o)) return 'Nobody has been there yet'; if (this.ter[k]) return 'The ground is too wet';
-      const oc = this.occ[k]; if (oc && t === 'gate') { const q = this.byId.get(oc); if (!(q && q.o === o && B[q.t].wall && !B[q.t].gate && q.p >= 1)) return 'Something is in the way'; } else if (this.rk[k] || oc || this.fo[k]) return 'Something is in the way';
+      const k = j * N + i; if (p.human && !this.setup && !(this.seen[k] & 1 << o)) return 'Explore there first'; if (this.ter[k]) return 'Too wet to build';
+      const oc = this.occ[k]; if (oc && t === 'gate') { const q = this.byId.get(oc); if (!(q && q.o === o && B[q.t].wall && !B[q.t].gate && q.p >= 1)) return 'Something\u2019s in the way'; } else if (this.rk[k] || oc || this.fo[k]) return 'Something\u2019s in the way';
       const te = this.terr[k]; if (te === o) own++; else if (te >= 0) return this.ally(te, o) ? 'That is your ally\u2019s land' : 'That land belongs to ' + this.P[te].name; const h = this.h[j * (N + 1) + i]; lo = Math.min(lo, h); hi = Math.max(hi, h);
     }
-    if (!own && !d.free) return 'Build on your own land. A Watchtower can claim more'; if (hi - lo > 1.1 && d.s > 1) return 'Too steep'; return '';
+    if (!own && !d.free) return 'Outside your land. Build a Watchtower to claim more'; if (hi - lo > 1.1 && d.s > 1) return 'Too steep'; return '';
   }
   nearSpot(o, t, x, y, r0, r1, gap) {
     const s = B[t].s, N = this.N; x |= 0; y |= 0; for (let r = r0; r <= r1; r++) { const c = []; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r) c.push([x + i, y + j]); for (let i = c.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [c[i], c[j]] = [c[j], c[i]]; }
@@ -171,9 +171,9 @@ class Sim {
   shove(b) { if (B[b.t].walk) return; for (const u of this.units) if (!u.in && u.x > b.x - .2 && u.y > b.y - .2 && u.x < b.x + b.s + .2 && u.y < b.y + b.s + .2) { const f = this.freeNear(u.x, u.y, u.o); u.x = f[0]; u.y = f[1]; u.path = null; } }
   // why: '' if it can be queued
   queueBad(b, id) {
-    const p = this.P[b.o], d = U[id] || T[id]; if (b.p < 1) return 'Still being built'; if (b.q.length >= 8) return 'The queue is full';
-    if (id[0] === '@') { const a = p.age + 1; if (a > p.maxAge) return 'No further age in this chapter'; if (this.agingUp(b.o)) return 'Already on the way'; if (this.preCount(b.o) < 2) return `Needs 2 kinds of building from the ${AGES[p.age]}`; const c = AGE_COST[a]; return this.can(b.o, c) ? '' : 'Not enough ' + RES[c.findIndex((v, i) => v > p.res[i])]; }
-    if (d.age > p.age) return `Needs the ${AGES[d.age]}`; if (T[id]) { if (p.tech[id]) return 'Done'; if (d.req && !p.tech[d.req]) return `Needs ${T[d.req].n}`; if (this.blds.some(q => q.o === b.o && q.q.some(e => e.id === id))) return 'Already being worked on'; } const c = this.cost(b.o, id); if (!this.can(b.o, c)) return 'Not enough ' + RES[c.findIndex((v, i) => v > p.res[i])]; return '';
+    const p = this.P[b.o], d = U[id] || T[id]; if (b.p < 1) return 'Not finished yet'; if (b.q.length >= 8) return 'Queue is full';
+    if (id[0] === '@') { const a = p.age + 1; if (a > p.maxAge) return 'This is the last age in this chapter'; if (this.agingUp(b.o)) return 'Already on the way'; if (this.preCount(b.o) < 2) return `Build 2 types of ${AGES[p.age]} building first`; const c = AGE_COST[a]; return this.can(b.o, c) ? '' : 'Not enough ' + RES[c.findIndex((v, i) => v > p.res[i])]; }
+    if (d.age > p.age) return `Needs the ${AGES[d.age]}`; if (T[id]) { if (p.tech[id]) return 'Done'; if (d.req && !p.tech[d.req]) return `Needs ${T[d.req].n}`; if (this.blds.some(q => q.o === b.o && q.q.some(e => e.id === id))) return 'Already in progress'; } const c = this.cost(b.o, id); if (!this.can(b.o, c)) return 'Not enough ' + RES[c.findIndex((v, i) => v > p.res[i])]; return '';
   }
   agingUp(o) { return this.blds.some(q => q.o === o && q.q.some(e => e.id[0] === '@')); }
   preCount(o) { const s = new Set(); for (const b of this.blds) if (b.o === o && b.p >= 1 && PREREQ[this.P[o].age] && PREREQ[this.P[o].age].includes(b.t)) s.add(b.t); return s.size; }
