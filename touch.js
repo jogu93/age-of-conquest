@@ -8,7 +8,13 @@ function pick(sx, sy) {
   const b = at(k => { const q = S.byId.get(S.occ[k]); return q && q.sk & 1 << me ? q : null; }) || (() => { const k = S.tile(...g); return k >= 0 ? S.byId.get(S.fo[k]) : null; })(); if (b && b.sk & 1 << me) return { b, g }; const r = S.relics.find(r => !r.in && !r.by && Math.hypot(r.x - g[0], r.y - g[1]) < 1.1 && S.seen[S.tile(r.x, r.y)] & 1 << me); if (r) return { r, g };
   c.length = 3; const t = at(k => S.rk[k] && S.seen[k] & 1 << me ? { k } : null); return { g, t: t ? t.k : -1 };
 }
+// adding people to the selection or taking them out, one at a time. A missed tap gives no order.
+function addTap(sx, sy) {
+  let b = null, bd = 34; for (const u of S.units) if (u.o === S.me && !u.in) { const p = toScreen(u.x, S.hAt(u.x, u.y) + .5, u.y), d = Math.hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; b = u; } }
+  if (!b) { Snd.play('no'); return toast('Tap your people to add or remove them'); } if (!G.sel.delete(b.id)) G.sel.add(b.id); if (!G.sel.size) G.tool = null; Snd.play('sel'); panel(1);
+}
 function tap(sx, sy) {
+  if (S && G.mode === 'play' && G.tool && G.tool.k === 'add') return addTap(sx, sy);
   if (!S || G.mode !== 'play') return; const tl = G.tool, h = pick(sx, sy), me = S.me, g = h.g || (h.u ? [h.u.x, h.u.y] : groundAt(sx, sy)); G.ask = null;
   if (tl && tl.k === 'place') return movePlace(groundAt(sx, sy), true);
   if (tl && tl.k === 'rally') { const b = S.byId.get(tl.b); G.tool = null; if (b) { let x = clamp(g[0], .5, S.N - .5), y = clamp(g[1], .5, S.N - .5), rk = 0; if (h.t >= 0) { x = h.t % S.N + .5; y = (h.t / S.N | 0) + .5; rk = S.rk[h.t]; } if (h.b) { x = h.b.cx; y = h.b.cy; } Do.rally(b, x, y, rk); mark(x, y, SELC); Snd.play('go'); toast('New units will go there'); } return panel(1); }
@@ -21,7 +27,7 @@ function tap(sx, sy) {
   if (h.t >= 0 && vil.length) { Do.gather(vil, h.t); mark(h.t % S.N + .5, (h.t / S.N | 0) + .5, FINE); if (mil.length) Do.move(mil, g[0], g[1], true); return Snd.play('go'); } if (h.t >= 0 && !us.length) { if (G.sel.size) { G.sel.clear(); panel(1); } return toast(`${RK_NAME[S.rk[h.t]]}: ${S.ra[h.t]} ${RES[RK_RES[S.rk[h.t]]]} left`); }
   if (us.length) { if (g[0] < 0 || g[1] < 0 || g[0] > S.N || g[1] > S.N) return; Do.move(us, g[0], g[1], G.charge !== false); mark(g[0], g[1], SELC); return Snd.play('go'); } if (G.sel.size) { G.sel.clear(); panel(1); }
 }
-function boxSelect(x0, y0, x1, y1) { const a = Math.min(x0, x1), b = Math.max(x0, x1), c = Math.min(y0, y1), d = Math.max(y0, y1), l = S.units.filter(u => { if (u.o !== S.me || u.in) return false; const p = toScreen(u.x, S.hAt(u.x, u.y) + .5, u.y); return p[0] > a && p[0] < b && p[1] > c && p[1] < d; }), m = l.filter(u => isMil(u.t) && u.t !== 'scout'), w = l.filter(u => u.t === 'villager'), q = m.length ? l.filter(u => u.t !== 'villager') : w.length ? w : l; if (q.length) { G.sel = new Set(q.map(u => u.id)); Snd.play('sel'); } panel(1); }
+function boxSelect(x0, y0, x1, y1) { const a = Math.min(x0, x1), b = Math.max(x0, x1), c = Math.min(y0, y1), d = Math.max(y0, y1), l = S.units.filter(u => { if (u.o !== S.me || u.in) return false; const p = toScreen(u.x, S.hAt(u.x, u.y) + .5, u.y); return p[0] > a && p[0] < b && p[1] > c && p[1] < d; }), m = l.filter(u => isMil(u.t) && u.t !== 'scout'), w = l.filter(u => u.t === 'villager'), q = m.length ? l.filter(u => u.t !== 'villager') : w.length ? w : l; if (G.tool && G.tool.k === 'add') { for (const u of l) G.sel.add(u.id); if (l.length) Snd.play('sel'); } else if (q.length) { G.sel = new Set(q.map(u => u.id)); Snd.play('sel'); } panel(1); }
 
 // ---------- placing a building ----------
 function startPlace(t) { const keep = mineSel().filter(u => u.t === 'villager').map(u => u.id), c = groundAt((VW - inset.r) / 2, (VH - inset.b + inset.t) / 2); G.tool = { k: 'place', t, us: keep, line: !!B[t].wall && !B[t].gate, x: 0, y: 0 }; const fr = S.peek(() => S.nearSpot(S.me, t, c[0] - B[t].s / 2 + .5, c[1] - B[t].s / 2 + .5, 0, 7)); movePlace(fr ? [fr[0] + B[t].s / 2, fr[1] + B[t].s / 2] : c, true); $('panel').hidden = true; $('confirm').hidden = false; $('quick').hidden = true; Snd.play('tap'); }
