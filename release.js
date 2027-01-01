@@ -1,6 +1,6 @@
 // Writes sw.js with a name made from the contents of every file, so phones notice a new version.
 const fs = require('fs'), h = require('crypto').createHash('sha256');
-const files = ['index.html', 'game.css', 'app.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'three.min.js', 'data.js', 'story.js', 'sim.js', 'modes.js', 'ai.js', 'scene.js', 'audio.js', 'ui.js', 'touch.js', 'game.js', 'realm.js', 'offline.js', ...fs.readdirSync(__dirname + '/fonts').map(f => 'fonts/' + f)];
+const files = ['index.html', 'game.css', 'app.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'three.min.js', 'data.js', 'story.js', 'story2.js', 'sim.js', 'modes.js', 'ai.js', 'scene.js', 'audio.js', 'ui.js', 'touch.js', 'game.js', 'realm.js', 'offline.js', ...fs.readdirSync(__dirname + '/fonts').map(f => 'fonts/' + f)];
 for (const f of files) h.update(fs.readFileSync(__dirname + '/' + f));
 fs.writeFileSync(__dirname + '/sw.js', `const NAME = 'conquest-${h.digest('hex').slice(0, 12)}', FILES = ${JSON.stringify(['./', ...files])};
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
