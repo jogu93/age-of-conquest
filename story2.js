@@ -185,8 +185,8 @@ const CAMPAIGN2 = {
     map: { type: 'vale', size: 72, seed: 6120, at: [[.2, .76], [.78, .24], [.76, .78]] },
     you: { house: 'mare', age: 3, maxAge: 3, res: [500, 500, 300, 500], units: { villager: 12, scout: 3, lord: 1, sword: 8, archer: 6, knight: 5 } },
     rivals: [
-      { house: 'gild', lord: 'osric', style: 'boom', base: 'hall', age: 3, maxAge: 3, firstAttack: 14, team: 1, strength: 0.9 },
-      { house: 'gild', name: 'The Toll Fort', col: '#e9dfc4', lord: 'osric', style: 'hold', base: 'fort', age: 2, maxAge: 2, firstAttack: 18, team: 1, strength: 0.6 }
+      { house: 'gild', lord: 'osric', style: 'boom', base: 'hall', age: 3, maxAge: 3, firstAttack: 17, team: 1, strength: 0.8 },
+      { house: 'gild', name: 'The Toll Fort', col: '#e9dfc4', lord: 'osric', style: 'hold', base: 'fort', age: 2, maxAge: 2, firstAttack: 21, team: 1, strength: 0.5 }
     ],
     objectives: [
       { id: 'castle', text: 'Build a castle', main: true, type: 'build', what: 'castle', n: 1 },
@@ -221,12 +221,12 @@ const CAMPAIGN2 = {
           { t: 'Graze where you like', s: 'Gain 300 food. Sefa will remember.', res: [300, 0, 0, 0], setFlag: 'graze',
             say: [['sefa', "Then I've seen you very clearly."]] }
         ] } },
-      { when: { min: 16 }, wave: { rival: 0, units: { sword: 8, archer: 7, knight: 4 } }, say: [
+      { when: { min: 16 }, wave: { rival: 0, units: { sword: 6, archer: 5, knight: 3 } }, say: [
         ['osric', "I've read our contract again. It does mention lances, but pointing the other way."] ] },
       { when: { min: 20 }, say: [
         ['ivo', "News from Ledgerstone! Rowan broke the gate. They've got every debt record in the realm."],
         ['wyn', "Every one but ours. The deed wasn't there. Osric carries it himself."] ] },
-      { when: { min: 23 }, wave: { rival: 0, units: { sword: 10, archer: 8, knight: 6, catapult: 2 } }, say: [
+      { when: { min: 23 }, wave: { rival: 0, units: { sword: 9, archer: 7, knight: 5, catapult: 1 } }, say: [
         ['wyn', "His Ledgerstone army's come home, and it's in a foul mood."] ] },
       { when: { min: 29 }, wave: { rival: 0, units: { sword: 13, archer: 10, knight: 8, catapult: 3 } }, say: [
         ['osric', "I've stopped counting what this costs, Dagny. Do you know how rare that is?"] ] },
