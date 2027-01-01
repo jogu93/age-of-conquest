@@ -117,12 +117,13 @@ const REALM = {
     return { skirmish: !def, size: def ? 60 : [0, 60, 72, 80][foes.length], seed: R.seed ^ w.id * 99991, map: r.map, diff: R.diff, relics: def ? 0 : 2 + foes.length, wonders: false, players: [you, ...foes], realm: { id: w.id, k: w.k, to: w.to, n: r.n, sent: 0, foes: def ? w.foes.map(h => ({ w: R.riv[h].host, age: this.age(this.n(R, h)) })) : [] } };
   },
   // a host needs roofs, or nobody can be trained until the houses are up
-  settleIn(s) { const p = s.P[s.me]; for (let i = 0; i < 4 && p.cap < p.pop + 6; i++) { const c = s.nearSpot(p.i, 'house', p.home[0], p.home[1], 5, 14, true); if (!c) break; s.addB(p.i, 'house', c[0], c[1], 1); s.link(); s.popAll(); } s.claimAll(); s.look(); return s; },
+  settleIn(s) { const p = s.P[s.me]; for (const q of s.P) if (q.lord === 'free') q.dif = Math.max(0, s.diff - 1); // farmers, not a rival house
+     for (let i = 0; i < 4 && p.cap < p.pop + 6; i++) { const c = s.nearSpot(p.i, 'house', p.home[0], p.home[1], 5, 14, true); if (!c) break; s.addB(p.i, 'house', c[0], c[1], 1); s.link(); s.popAll(); } s.claimAll(); s.look(); return s; },
   // once a game second. Rivals give up with their last Hall; a defence is a clock and four assaults
   second(s) {
     const q = s.o.realm; if (s.over) return null; if (q.k === 'attack') { for (const p of s.P) if (p.i !== s.me && p.alive && p.lost > 3) s.fall(p); return null; }
     if (s.P[s.me].lost > 20) { s.win(-1, 'fall'); return null; } const min = s.t / 60, last = q.sent >= this.WAVES.length; if (min >= this.HOLD || (last && !s.units.some(u => u.w && u.hp > 0))) { s.win(0, 'goals'); return null; }
-    if (!last && min >= this.WAVES[q.sent]) { const k = q.sent++; q.foes.forEach((f, i) => { const un = this.column(Math.max(2, f.w * (.55 + k * .5) * [1.5, 2.7, 3.6][s.diff] / Math.sqrt(q.foes.length)), f.age, 45); if (f.age > 2 && k > 1) un.ram = k - 1; s.wave(i + 1, un, s.me); }); return k + 1; } return null;
+    if (!last && min >= this.WAVES[q.sent]) { const k = q.sent++; q.foes.forEach((f, i) => { const un = this.column(Math.max(2, f.w * (.55 + k * .5) * [1.5, 2.7, 3.1][s.diff] / Math.sqrt(q.foes.length)), f.age, 45); if (f.age > 2 && k > 1) un.ram = k - 1; s.wave(i + 1, un, s.me); }); return k + 1; } return null;
   },
   left(s) { const o = {}; for (const u of s.units) if (u.o === s.me && u.hp > 0 && isMil(u.t) && u.t !== 'scout' && u.t !== 'lord' && U[u.t].cls[0] !== 'siege') o[u.t] = (o[u.t] || 0) + 1; return o; }
 };
