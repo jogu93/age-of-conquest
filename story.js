@@ -30,43 +30,43 @@ const CAST = {
 
 const RIVAL_LORDS = {
   mare: { name: 'Dagny Marren', style: 'raider', taunts: {
-    meet: ["Dagny Marren. That's a nice granary. I'll be back for it.", "You've built on good grazing. My horses thank you in advance."],
-    attack: ["Riders at your fence. Count your villagers now, it saves time later.", "We'll be quick. We always are."],
-    hurt: ["That cost me good horses. I'm adding them to your bill.", "Fine. You bite. I'll come round the other side."],
-    age: ["New age, same saddle. Keep up.", "We've built a proper stable. The horses are insufferable about it."],
-    win: ["Your hall makes a fine windbreak. Ride on, lads.", "Nothing personal. The grass will cover it by spring."],
-    lose: ["Well ridden. I'm off home to breed faster horses.", "You'd have made a decent Marren. Terrible seat, though."] } },
+    meet: ["Dagny Marren. That's a nice granary. I'll be back for it.", "You've built on good grazing land. My horses say thank you."],
+    attack: ["My riders are at your fence. Better count your villagers.", "We'll be quick. We always are."],
+    hurt: ["That cost me good horses. I won't forget it.", "Fine. You bite. I'll come round the other side."],
+    age: ["New age, same saddle. Keep up.", "We've built a proper stable. The horses are very smug about it."],
+    win: ["Your hall keeps the wind off nicely. Ride on, lads.", "Nothing personal. The grass will cover it by spring."],
+    lose: ["Well ridden. I'm off home to breed faster horses.", "You'd have made a good Marren. Terrible rider, though."] } },
   bough: { name: 'Sefa Boughwick', style: 'rush', taunts: {
     meet: ["Sefa Boughwick. I've watched you for an hour. You chop like a townsman.", "You're standing in my forest. Briefly."],
-    attack: ["Look up. No, too late.", "My archers were bored. You've built so many things to shoot."],
-    hurt: ["Ow. Noted. The trees are noting it too.", "You got lucky in open ground. Come and try it under the leaves."],
-    age: ["We've moved up in the world. Higher branches.", "New bows. Yew, six feet long. You'll meet them shortly."],
-    win: ["Leave the stumps. Something will grow there.", "Your land goes back to bramble. It was happier as bramble."],
-    lose: ["Cut it all down, then. See what holds your hillsides up.", "Harrowood is patient. You won't live as long as an oak."] } },
+    attack: ["Look up. No, too late.", "My archers were bored, and you've built so much to shoot at."],
+    hurt: ["Ow. I'll remember that.", "You got lucky in open ground. Come and try it under the leaves."],
+    age: ["We've moved up in the world. Higher branches, mostly.", "New bows, six feet long. You'll meet them soon."],
+    win: ["Leave the stumps. Something will grow there.", "Your land can go back to brambles. It was happier that way."],
+    lose: ["All right, you win. Leave some trees standing.", "Harrowood is patient. You won't live as long as an oak."] } },
   tor: { name: 'Garrick Torrow', style: 'hold', taunts: {
-    meet: ["Garrick Torrow. I build walls. You'll find them where you least want them.", "Come closer, by all means. I've towers that need the practice."],
-    attack: ["I've come out from behind the wall. Consider yourself honoured.", "My infantry walks slowly. It gives you time to think about it."],
+    meet: ["Garrick Torrow. I build walls, usually right in someone's way.", "Come closer. My towers need the practice."],
+    attack: ["I've come out from behind my wall. You should be honoured.", "My soldiers walk slowly. It gives you time to worry."],
     hurt: ["You've chipped my wall. My masons are laughing.", "A dent. I'll have it mended by supper."],
-    age: ["More stone, thicker walls. I can do this for years.", "New age. I've celebrated by adding a second gate."],
+    age: ["More stone, thicker walls. I can do this for years.", "A new age. I celebrated by adding a second gate."],
     win: ["Your hall was built badly. I say that as a professional.", "Nothing stands that wasn't built to. Yours wasn't."],
-    lose: ["You found the weak course in the wall. I taught somebody too well.", "Take the keep. Mind the third stair, it's loose."] } },
+    lose: ["You found the weak spot. I taught somebody too well.", "Take the castle. Careful on the third stair, it's loose."] } },
   gild: { name: 'Osric Gildry', style: 'boom', taunts: {
-    meet: ["Osric Gildry. I have taken the liberty of opening an account in your name.", "Charming village. I've valued it. You would be surprised how little."],
-    attack: ["These gentlemen are paid by the hour. Please die promptly.", "I dislike war. It's costly. So I've bought enough to make it short."],
-    hurt: ["That was a costly morning. You'll find it on your invoice.", "You've damaged leased equipment. There are penalties."],
-    age: ["A new age. I bought it outright.", "My masons finished early. I docked them nothing. I'm in a fine mood."],
-    win: ["Your estate has been wound up. My clerks will see to the chairs.", "Closed, with a balance in my favour. They always are."],
-    lose: ["A loss. I shall write it off against next year.", "You've ruined me. Temporarily. I keep a second set of books."] } }
+    meet: ["Osric Gildry. I've opened an account in your name. You're already behind.", "Charming village. I've had it valued. It didn't take long."],
+    attack: ["These gentlemen are paid by the hour. Please die promptly.", "War is expensive, so I've bought enough to make this one short."],
+    hurt: ["That was expensive. I'll put it on your bill.", "Those soldiers were rented. You'll be paying for them."],
+    age: ["A new age. I bought it outright.", "My masons finished early. I'm in a wonderful mood."],
+    win: ["I'll take it from here. My clerks will see to the chairs.", "Account closed, in my favour. They always are."],
+    lose: ["A loss. Luckily, I'm insured.", "You've ruined me. Temporarily. I keep a second set of books."] } }
 };
 
 const CAMPAIGN = {
   title: 'The Crown in Pawn',
-  premise: "The last king died owing House Gildry everything, his crown included. Twelve years on, Osric Gildry holds the crown and your brother Tam. Rebuild the Great Cathedral at Carrow and be crowned in it before Osric buys the realm outright.",
+  premise: "The last king died in debt to Osric Gildry, who took the crown as payment. He has your brother Tam too. Rebuild the Great Cathedral at Carrow and be crowned in it before Osric buys the realm.",
   chapters: [
 
   // 1. SURVIVE: no enemy base, timed waves, thin food. Tutorial.
   { id: 'c1', title: 'The Hungry Month', place: 'Greyfell, under the High Tors',
-    brief: "Twelve years since the King's Fire, and Greyfell is down to thatch and turnips. House Gildry holds your brother Tam against your late father's debts, and has hired Dagny Marren's riders to collect the rest. Get a roof on and a crop in. Put spears at the gap and hold until the pass snows shut. Then the real work starts: a cathedral at Carrow, and a crown.",
+    brief: "Greyfell burned twelve years ago and has never recovered. Osric Gildry holds your brother Tam against your father's debts, and has sent Dagny Marren's riders to collect. Get your people housed and fed, then hold out until snow closes the pass.",
     map: { type: 'tors', size: 64, seed: 1207, at: [[.62, .62], [.12, .14]] },
     you: { house: 'tor', age: 1, maxAge: 2, res: [150, 220, 50, 80], units: { villager: 5, scout: 1, lord: 1 } },
     rivals: [
@@ -79,51 +79,51 @@ const CAMPAIGN = {
       { id: 'oak', text: 'Reach the Age of Oak', main: true, type: 'age', n: 2, after: 'yard' },
       { id: 'snow', text: 'Hold Greyfell for 16 minutes', main: true, type: 'survive', minutes: 16 },
       { id: 'spears', text: 'Train 6 spearmen', main: false, type: 'train', what: 'spear', n: 6, reward: { res: [0, 0, 100, 0] } },
-      { id: 'fence', text: 'Raise 8 palisade sections', main: false, type: 'build', what: 'palisade', n: 8, reward: { units: { skirm: 4 } } },
+      { id: 'fence', text: 'Build 8 palisades', main: false, type: 'build', what: 'palisade', n: 8, reward: { units: { skirm: 4 } } },
       { id: 'seam', text: 'Claim the old tin mine', main: false, type: 'claim', what: 'mine', n: 1, reward: { res: [0, 0, 0, 200] } },
       { id: 'toll', text: 'Kill 25 raiders', main: false, type: 'kill', n: 25, reward: { res: [150, 0, 100, 0] } }
     ],
     events: [
       { when: { min: 0 }, say: [
-        ['hob', "Five pairs of hands and a debt the size of a hill. Welcome home, Warden."],
-        ['rowan', "Houses first, then farms. I can be cold or hungry. I refuse to be both."],
-        ['ysolt', "Carrow can wait one winter. It has waited twelve. Get these people under thatch and I will start writing to masons."],
-        ['hob', "Tap a villager, then tap a tree or a berry bush. They know what to do. Mostly."] ] },
+        ['hob', "Five villagers and a mountain of debt. Welcome home, Warden."],
+        ['rowan', "Houses first, then farms. I can be cold or hungry, but not both."],
+        ['ysolt', "Carrow has waited twelve years. It can wait one more winter. Look after these people first."],
+        ['hob', "Tap a villager, then tap a tree or a berry bush. They'll know what to do. Mostly."] ] },
       { when: { done: 'roof' }, say: [
-        ['hob', "Every building claims the ground around it. See the border? We build only inside it. Held land pays a tithe in gold."],
-        ['hob', "Farms next, close to the Hall. A short walk is a full basket."] ] },
+        ['hob', "Buildings claim the land around them, and we can only build inside the border. Land earns us gold, too."],
+        ['hob', "Farms next. Keep them close to the Hall so nobody has far to walk."] ] },
       { when: { min: 4 }, wave: { rival: 0, units: { scout: 4, skirm: 2 } }, say: [
-        ['dagny', "Dagny Marren, collecting for House Gildry. Nothing personal. Leave the grain by the gate and nobody gets trampled."],
-        ['rowan', "She's early. Creditors usually are."] ] },
+        ['dagny', "Dagny Marren, here for House Gildry. Leave the grain by the gate and nobody gets hurt."],
+        ['rowan', "She's early. Debt collectors usually are."] ] },
       { when: { done: 'yard' }, say: [
-        ['hob', "Spearmen stop horses. Swordsmen stop spearmen. Hold the narrow ground between the hills and let her come to you."] ] },
+        ['hob', "Spearmen beat horses, and swordsmen beat spearmen. Hold the gap between the hills and let her come to you."] ] },
       { when: { min: 7 }, res: [-60, 0, 0, 0], say: [
-        ['hob', "Rats in the granary. We've lost a week of oats. I counted twice, hoping to be wrong."] ] },
+        ['hob', "Rats in the granary. We've lost 60 food. I counted twice, hoping I was wrong."] ] },
       { when: { min: 8 }, wave: { rival: 0, units: { scout: 5, spear: 3 } }, say: [
         ['dagny', "Back again. My horses are bored and Osric pays by the day."] ] },
       { when: { age: 2 }, res: [100, 0, 0, 50], say: [
-        ['ysolt', "Timber halls. We are a village again. Here are the abbey's winter stores. Do not tell the abbey."],
-        ['hob', "Oak lets us build towers. A tower on the gap shoots all day and never asks for supper."] ] },
+        ['ysolt', "We're a proper village again. Here are some of the abbey's winter stores. Don't tell the abbey."],
+        ['hob', "We can build towers now. Put one at the gap. It'll shoot all day and never ask for supper."] ] },
       { when: { attacked: true }, say: [
-        ['hob', "They're inside the border! Fight on our own land. Our wounded mend faster near the Hall."] ] },
+        ['hob', "They're inside the border! Fight them here. Our soldiers take less damage on our own land."] ] },
       { when: { min: 11 }, wave: { rival: 0, units: { scout: 6, sword: 4, skirm: 4 } }, say: [
-        ['dagny', "Osric's patience has run out, so mine has too. Take the mill, lads."] ] },
+        ['dagny', "Osric's tired of waiting. Take the mill, lads."] ] },
       { when: { min: 13 }, choice: { who: 'hob',
-        text: "We pulled a boy from under a dead horse. Broken leg, fifteen, Dagny's own son Ivo. What do we do with him?",
+        text: "We found a boy with a broken leg. He's fifteen, and he's Dagny's son, Ivo. What should we do with him?",
         options: [
-          { t: 'Send him home', s: 'Costs 80 food. Dagny will remember it.', res: [-80, 0, 0, 0], setFlag: 'mercy',
-            say: [['rowan', "Splint the leg and lend him the grey mare. I want the mare back."]] },
-          { t: 'Sell him back', s: 'Gain 300 gold. Dagny will remember that too.', res: [0, 0, 300, 0], setFlag: 'ransom',
-            say: [['rowan', "She collects debts for a living. She will understand an invoice."]] }
+          { t: 'Send him home', s: 'Lose 80 food. Dagny will remember.', res: [-80, 0, 0, 0], setFlag: 'mercy',
+            say: [['rowan', "Splint his leg and lend him the grey mare. I want her back."]] },
+          { t: 'Sell him back', s: 'Gain 300 gold. Dagny will remember.', res: [0, 0, 300, 0], setFlag: 'ransom',
+            say: [['rowan', "She collects debts for a living. She'll understand a bill."]] }
         ] } },
       { when: { min: 14 }, wave: { rival: 0, units: { scout: 7, sword: 5, skirm: 4 } }, say: [
-        ['dagny', "Last ride before the snow. Everything we have, into that gap. I'm owed a bonus."],
-        ['ysolt', "Snow on the pass by dusk. Hold a little longer and she cannot get her horses home."] ] },
+        ['dagny', "Last ride before the snow. Everyone, into that gap!"],
+        ['ysolt', "The snow is nearly here. Hold a little longer and she'll have to leave."] ] },
       { when: { lordFell: true }, say: [
-        ['hob', "The Warden's down! Carry them to the Hall. They'll mend, given time and soup."] ] }
+        ['hob', "The Warden's down! Get them to the Hall. They'll be fine after some rest and soup."] ] }
     ],
-    win: "Snow shuts the pass at dusk. Dagny's riders turn for the Long Grass with less than they came for. Greyfell has a wall and a grudge. Tam is still in a Gildry counting house and Carrow is still a ruin. You have made a start.",
-    lose: "Greyfell burns for the second time in twelve years. Dagny's riders take the grain and the good pots. Osric Gildry writes one line in his ledger and turns the page.",
+    win: "Snow closes the pass and Dagny's riders go home with less than they came for. Greyfell is safe for the winter. Tam is still a prisoner and Carrow is still a ruin, but you've made a start.",
+    lose: "Greyfell burns for the second time in twelve years. Dagny's riders take the grain and the good pots.",
     spoils: [
       { t: 'Greyfell Granary', s: 'Villagers gather food 15% faster', fx: 'food' },
       { t: 'The Gap Watch', s: 'Towers and halls shoot harder', fx: 'towers' }
@@ -131,7 +131,7 @@ const CAMPAIGN = {
 
   // 2. LAND: capped at Age of Oak, enemy fort too strong to break. Win by claiming and holding.
   { id: 'c2', title: 'The Quiet Acre', place: 'Harrowood',
-    brief: "A cathedral needs oak beams ninety feet long, and those grow in one place. Harrowood belongs to Sefa Boughwick, who owes you a favour and dislikes axes. Osric's timber reeve is already there, behind a paid-up stockade you cannot break this year. So take the wood the slow way. Claim the three old groves and hold near a third of the forest. Let the boundary stones do the arguing.",
+    brief: "The cathedral needs Harrowood oak. The forest belongs to your old friend Sefa Boughwick, but Osric's men are already cutting there, behind a fort too strong to attack. Claim the three old groves and hold 30% of the forest until they leave.",
     map: { type: 'weald', size: 64, seed: 3391, at: [[.78, .78], [.5, .18], [.2, .74]] },
     you: { house: 'tor', age: 2, maxAge: 2, res: [200, 150, 150, 100], units: { villager: 5, scout: 1, lord: 1, spear: 4 } },
     rivals: [
@@ -147,58 +147,58 @@ const CAMPAIGN = {
     ],
     events: [
       { when: { min: 0 }, say: [
-        ['sefa', "Rowan Torrow. You look terrible. Welcome to Harrowood. Mind where you put your feet, and your axes."],
-        ['hob', "Osric's reeve has a stockade by the stream and forty paid swords. We can't break it. We can out-build it."],
-        ['rowan', "Then we win this one with boundary stones. Find me the three old groves."] ] },
+        ['sefa', "Rowan! You look terrible. Welcome to Harrowood. Careful with those axes."],
+        ['hob', "Osric's fort has forty hired swords in it. We can't break it, but we can claim the land around it."],
+        ['rowan', "Then we'll win with boundary stones. Let's find the three old groves."] ] },
       { when: { min: 2 }, say: [
-        ['sefa', "You hill people go blind among trees. Anything can stand ten paces off unseen. Keep a scout walking your border."],
-        ['hob', "A tower claims ground cheaply. So does a lumber camp. Put them on the edge of what we own."] ] },
+        ['sefa', "You can't see far in a forest. Keep a scout walking your border."],
+        ['hob', "Towers and lumber camps claim land cheaply. Put them at the edge of our border."] ] },
       { when: { min: 5 }, choice: { who: 'sefa',
-        text: "My people want your word. Swear no axe of yours passes the boundary stones, ever, and my archers are yours.",
+        text: "My people want a promise. Swear you'll never cut past the boundary stones, and my archers will fight for you.",
         options: [
-          { t: 'Swear the boundary oath', s: 'Lose 150 wood. Gain 6 Boughwick archers.', res: [0, -150, 0, 0], units: { archer: 6 }, setFlag: 'oath',
-            say: [['sefa', "Witnessed. Break it and I will know which tree told me."]] },
-          { t: 'Cut what Carrow needs', s: 'Gain 400 wood. Sefa counts every stump.', res: [0, 400, 0, 0], setFlag: 'axe',
-            say: [['sefa', "Then I will keep a tally. You of all people know about tallies."]] }
+          { t: 'Promise', s: 'Lose 150 wood. Gain 6 Boughwick archers.', res: [0, -150, 0, 0], units: { archer: 6 }, setFlag: 'oath',
+            say: [['sefa', "Good. If you break it, I'll know which tree told me."]] },
+          { t: 'Cut the wood', s: 'Gain 400 wood. Sefa will remember.', res: [0, 400, 0, 0], setFlag: 'axe',
+            say: [['sefa', "Then I'll keep count of every stump."]] }
         ] } },
       { when: { min: 8 }, wave: { rival: 0, units: { sword: 4, skirm: 3 } }, say: [
-        ['osric', "Warden. Your account is in arrears and you are standing on my timber. I have sent some men to discuss it."] ] },
+        ['osric', "Warden, you're behind on your payments and standing on my timber. I've sent some men to discuss it."] ] },
       { when: { see: 0 }, say: [
-        ['hob', "There's the reeve's stockade. Fresh pitch on every log. That is what paying on time looks like."] ] },
+        ['hob', "That's Osric's fort. Fresh timber and plenty of guards. Best leave it alone."] ] },
       { when: { min: 12 }, wave: { rival: 0, units: { sword: 6, archer: 4, spear: 3 } }, say: [
-        ['hob', "More Gildry swords on the stream path. He rents them by the month, so he means to use them."] ] },
+        ['hob', "More Gildry swords by the stream. He hires them by the month, so he means to use them."] ] },
       { when: { done: 'groves' }, say: [
-        ['sefa', "All three groves inside your stones. My grandmother is buried under the big one. Keep the goats off her."],
-        ['ysolt', "Ninety-foot beams. I measured one with my own girdle. Now hold the ground until his reeve gives up."] ] },
+        ['sefa', "All three groves are yours. My grandmother is buried under the big oak. Keep the goats off her."],
+        ['ysolt', "Ninety-foot beams, just what we need. Now hold the land until Osric's men give up."] ] },
       { when: { done: 'watch' }, say: [
-        ['hob', "Three towers up. Sefa sent archers to stand in them. Says our lot couldn't hit the forest from inside it."] ] },
+        ['hob', "Three towers up. Sefa sent archers for them. She says ours couldn't hit the forest from inside it."] ] },
       { when: { min: 15 }, choice: { who: 'osric',
-        text: "A proposal. Three hundred gold, today, and your stones stop at the stream. You need the money. I have checked.",
+        text: "Three hundred gold today if your border stops at the stream. You need the money. I checked.",
         options: [
-          { t: 'Take the purse', s: 'Gain 300 gold. Osric raids you anyway.', res: [0, 0, 300, 0], wave: { rival: 0, units: { sword: 6, archer: 4 } },
-            say: [['sefa', "You took his silver in my forest. And look, here come his swords regardless. Well bargained."]] },
-          { t: 'Send it back', s: 'Gain nothing. Sefa sends 4 archers.', units: { archer: 4 },
-            say: [['rowan', "Tell him my stones are comfortable where they are."]] }
+          { t: 'Take the gold', s: 'Gain 300 gold. Osric raids you anyway.', res: [0, 0, 300, 0], wave: { rival: 0, units: { sword: 6, archer: 4 } },
+            say: [['sefa', "You took his money, and here come his swords anyway. Good deal, Rowan."]] },
+          { t: 'Refuse', s: 'Sefa sends 4 archers.', units: { archer: 4 },
+            say: [['rowan', "Tell him my border is fine where it is."]] }
         ] } },
       { when: { min: 18 }, wave: { rival: 0, units: { sword: 8, archer: 6, spear: 4, ram: 2 } }, say: [
-        ['osric', "You declined a fair offer. I will now make an unfair one."] ] },
+        ['osric', "You turned down a fair offer. Here's an unfair one."] ] },
       { when: { attacked: true }, say: [
-        ['sefa', "They're over your stones. Pull back to your towers and make them walk into the arrows."] ] },
+        ['sefa', "They're over the border. Pull back to your towers and let the archers work."] ] },
       { when: { min: 22 }, wave: { rival: 0, units: { sword: 9, archer: 7, spear: 5, ram: 3 } }, say: [
-        ['hob', "Rams on the stream path. He's given up arguing with the stones and means to argue with the Hall."] ] },
+        ['hob', "Rams by the stream! They're coming for the Hall."] ] },
       { when: { lordFell: true }, say: [
-        ['hob', "Warden's down! Get them back to the Hall before the crows take an interest."] ] }
+        ['hob', "Warden's down! Get them back to the Hall."] ] }
     ],
-    win: "The boundary stones stand where you set them, and Osric's reeve can count. He loads his carts and goes downriver. Harrowood will give you beams for a cathedral. Sefa walks the new border twice without a word, then sends a haunch of venison.",
-    lose: "Osric's stones ring the forest and his saws run day and night. The oak goes downriver to Gildwater as planks. Sefa's people move deeper in. Your cathedral will have a fine roof of sky.",
+    win: "Osric's men load their carts and go home. You have the oak for your cathedral. Sefa walks the new border twice without a word, then sends you some venison.",
+    lose: "Osric holds the forest and his saws run day and night. Your cathedral will have to do without a roof.",
     spoils: [
       { t: 'Harrowood Oak', s: 'Villagers gather wood 15% faster', fx: 'wood' },
-      { t: 'Boundary Stones', s: 'Your buildings claim wider borders', fx: 'land' }
+      { t: 'Boundary Stones', s: 'Your buildings claim more land', fx: 'land' }
     ] },
 
   // 3. RACE: age up, build an abbey, carry relics home across contested fords before the rival does.
   { id: 'c3', title: 'The Bone Road', place: 'The Lode Fords',
-    brief: "Mother Ysolt will crown nobody without the coronation pieces, and they left Carrow in five different saddlebags the night it burned. They lie scattered along the river Lode. Osric's clerks have the same list and better horses. Reach the Age of Stone and raise an abbey. Then bring home three pieces before he does. Dagny's riders work the fords for whoever pays.",
+    brief: "Mother Ysolt won't crown you without the old coronation pieces, which are scattered along the river Lode. Osric wants them too. Reach the Age of Stone, build an abbey and bring home three pieces before he does.",
     map: { type: 'fords', size: 72, seed: 5518, at: [[.78, .78], [.2, .36], [.46, .17]], relics: 5 },
     you: { house: 'tor', age: 2, maxAge: 3, res: [350, 300, 200, 150], units: { villager: 8, scout: 2, lord: 1, spear: 6, archer: 6 } },
     rivals: [
@@ -215,41 +215,41 @@ const CAMPAIGN = {
     ],
     events: [
       { when: { min: 0 }, say: [
-        ['ysolt', "Five pieces left Carrow the night it burned. A horn, a book, a ring, a nail and the anointing spoon. I need three."],
+        ['ysolt', "Five coronation pieces were saved from the fire: a horn, a book, a ring, a nail and a spoon. I need three."],
         ['rowan', "A spoon."],
-        ['ysolt', "Kings have been made with that spoon for three hundred years. You will be civil to it."],
-        ['hob', "Osric's clerks have the same list. First the Age of Stone, then an abbey. Only monks can carry the pieces home."] ] },
+        ['ysolt', "Kings have been crowned with that spoon for three hundred years. Be polite about it."],
+        ['hob', "Osric wants them too. Reach the Age of Stone, then build an abbey. Only monks can carry the pieces."] ] },
       { when: { min: 3 }, say: [
-        ['hob', "The Lode is too deep to wade. Cross at the fords only. Whoever holds a ford decides who gets wet."] ] },
+        ['hob', "The river's too deep to wade. We can only cross at the fords, so hold on to them."] ] },
       { when: { min: 6 }, wave: { rival: 1, units: { scout: 5, skirm: 3 } }, say: [
-        ['hob', "Marren riders at the near ford. Somebody is paying her again."] ] },
+        ['hob', "Marren riders at the near ford! Somebody's paying her again."] ] },
       { when: { min: 6, flag: 'mercy' }, say: [
-        ['dagny', "Ivo walks again and sends his regards. I send riders. Osric pays in advance, you see."] ] },
+        ['dagny', "Ivo's walking again and says hello. Sorry about the riders. Osric paid in advance."] ] },
       { when: { min: 6, flag: 'ransom' }, say: [
-        ['dagny', "Three hundred gold for my own son. I have come to earn it back, with interest."] ] },
+        ['dagny', "You charged me three hundred gold for my own son. I'm here to take it back."] ] },
       { when: { age: 3 }, res: [0, 0, 100, 100], say: [
-        ['ysolt', "Stone at last. Raise the abbey and I will lend you my steadiest brother. He can outwalk a mule."] ] },
+        ['ysolt', "The Age of Stone at last. Build the abbey and I'll lend you my best monk."] ] },
       { when: { done: 'abbey' }, units: { monk: 1 }, say: [
-        ['ysolt', "Send a monk to each piece and walk him home under guard. He is brave and slow, a poor mix at a ford."] ] },
+        ['ysolt', "Send a monk to each piece, with guards. He's brave, but he's slow."] ] },
       { when: { min: 10 }, wave: { rival: 0, units: { sword: 6, archer: 5, spear: 3 } }, say: [
-        ['osric', "I hear you are collecting antiques. So am I. Mine will be kept in much better condition."] ] },
+        ['osric', "I hear you're collecting antiques. So am I, and I can afford better movers."] ] },
       { when: { see: 0 }, say: [
-        ['hob', "Gildry's hall, across the water. Count the gold carts. No, don't. It only upsets me."] ] },
+        ['hob', "That's Osric's hall, across the water. Don't count the gold carts. It only upsets me."] ] },
       { when: { min: 14 }, wave: { rival: 1, units: { scout: 8, skirm: 4 } }, say: [
-        ['osric', "My clerks have found the ring. It fits. I mention this only in the spirit of full disclosure."] ] },
+        ['osric', "My people have found the ring. It fits me rather well."] ] },
       { when: { min: 18 }, wave: { rival: 0, units: { sword: 8, archer: 6, knight: 4, ram: 2 } }, say: [
-        ['hob', "Knights on the east ford, in Gildry yellow. Spears to the front, and somebody hide the monk."] ] },
+        ['hob', "Gildry knights at the east ford! Spears to the front, and hide the monk."] ] },
       { when: { min: 21 }, units: { archer: 6 }, say: [
-        ['sefa', "I was passing. Six of mine wanted a look at this famous spoon. Point them at something."] ] },
+        ['sefa', "I was passing. Six of my archers want to see this famous spoon. Give them something to shoot."] ] },
       { when: { min: 24 }, wave: { rival: 0, units: { knight: 6, sword: 10, archer: 8, catapult: 2 } }, say: [
-        ['osric', "The season is closing, Warden. I have sent catapults to help you reach a decision."] ] },
+        ['osric', "You're taking too long, Warden. I've sent catapults to hurry things along."] ] },
       { when: { rivalDown: 1 }, say: [
-        ['dagny', "You've burned my camp. Fair. I'd have burned yours. I'm going home to count what Osric still owes me."] ] },
+        ['dagny', "You burned my camp. Fair enough, I'd have burned yours. I'm going home."] ] },
       { when: { lordFell: true }, say: [
-        ['hob', "The Warden's in the river! Fish them out and get them to the Hall. Mind the monk."] ] }
+        ['hob', "The Warden's in the river! Fish them out and get them to the Hall."] ] }
     ],
-    win: "Three pieces lie in the abbey chest, the anointing spoon among them. Ysolt says the rite will stand with three. Osric keeps the rest and, in his strongroom at Ledgerstone, your brother. The order of business is now clear.",
-    lose: "Osric's clerks ride south with the pieces wrapped in wool. Mother Ysolt could still say the words over you. She would be saying them over a pretender with no spoon, and she has standards.",
+    win: "Three pieces are safe in the abbey, the spoon among them. Ysolt says that's enough to crown you. Now for your brother. Osric is keeping him at Ledgerstone.",
+    lose: "Osric's riders leave with the coronation pieces. Mother Ysolt could crown you without the spoon, but she has standards.",
     spoils: [
       { t: 'Pilgrim Road', s: 'Villagers gather gold 15% faster', fx: 'gold' },
       { t: "Ysolt's Infirmary", s: 'Units heal faster on your own land', fx: 'heal' }
@@ -257,7 +257,7 @@ const CAMPAIGN = {
 
   // 4. ASSAULT: start with an army and a thin economy, break a walled fort while relief columns hit your rear.
   { id: 'c4', title: 'Ledgerstone', place: 'Ledgerstone Keep, the Low Tors',
-    brief: "Ledgerstone is where Osric keeps what matters to him: the debt rolls of four houses, and your brother. Your uncle Garrick Torrow built the walls and now holds them for Gildry pay. He knows every trick you know, because he taught you most of them. Build a siege workshop and bring rams to the gate. Osric's relief columns come up the south road on a schedule.",
+    brief: "Osric keeps your brother at Ledgerstone, along with the debt records of every house. Your uncle Garrick built the walls and now guards them for Gildry pay. Build a siege workshop, break the gate, and watch the south road for Osric's relief columns.",
     map: { type: 'tors', size: 72, seed: 7742, at: [[.64, .7], [.24, .24], [.93, .93]] },
     you: { house: 'tor', age: 3, maxAge: 3, res: [500, 600, 300, 250], units: { villager: 12, scout: 1, lord: 1, sword: 8, spear: 4, archer: 6, knight: 3 } },
     rivals: [
@@ -274,51 +274,51 @@ const CAMPAIGN = {
     ],
     events: [
       { when: { min: 0 }, say: [
-        ['hob', "Ledgerstone. Your uncle built it to be a nuisance to armies, and he has had twenty years to improve it."],
-        ['garrick', "Go home, Rowan. I taught you to lay siege on this very wall. You were a poor student."],
-        ['rowan', "You taught me on the east wall, uncle. I notice you've stopped repairing the west."],
-        ['hob', "We've soldiers and few hands. Villagers on stone and gold, then a siege workshop. Swords do nothing to a gate."] ] },
+        ['hob', "Ledgerstone. Your uncle built it, and he's had twenty years to improve it."],
+        ['garrick', "Go home, Rowan. I taught you how to attack a castle, and you were a terrible student."],
+        ['rowan', "You also taught me to check the west wall, uncle. It needs repairs."],
+        ['hob', "We have soldiers but few villagers. Mine stone and gold, then build a siege workshop. Swords won't break a gate."] ] },
       { when: { min: 3 }, say: [
-        ['hob', "Hills hide whatever stands behind them. Keep the scout on the high ground south. Osric's relief comes by that road."] ] },
+        ['hob', "Keep the scout on the hills to the south. Osric's soldiers will come up that road."] ] },
       { when: { see: 0 }, say: [
-        ['garrick', "There you are. You've grown. The wall has not shrunk. Osric pays on the first of the month, which your father never managed."] ] },
+        ['garrick', "There you are. You've grown. My wall hasn't shrunk, though."] ] },
       { when: { min: 8 }, wave: { rival: 1, units: { sword: 6, archer: 4, knight: 2 } }, say: [
-        ['osric', "Warden, you are besieging my property. The first relief column should be with you about now."] ] },
+        ['osric', "Warden, that's my castle. Some of my soldiers should be with you about now."] ] },
       { when: { done: 'yard' }, say: [
-        ['hob', "Rams for the gate, catapults for the towers. Keep both behind the infantry. An engine alone is firewood."] ] },
+        ['hob', "Rams for the gate, catapults for the towers. Keep soldiers in front of both."] ] },
       { when: { done: 'rams' }, choice: { who: 'garrick',
-        text: "Osric owes me two seasons' pay. Match it, and eight of my men find they prefer your colours.",
+        text: "Osric hasn't paid me in months. Cover it, and eight of my men will join you.",
         options: [
-          { t: 'Pay your uncle', s: 'Lose 350 gold. Eight swordsmen change sides.', res: [0, 0, -350, 0], units: { sword: 8 },
-            say: [['garrick', "Family rates. Don't tell the others. I still hold the keep, mind."]] },
-          { t: 'Torrows do not pay Torrows', s: 'Keep your gold. Garrick sorties at once.', wave: { rival: 0, units: { sword: 8, spear: 6, archer: 4 } },
-            say: [['garrick', "Your father said the same. Out the postern, lads, and mind the rams."]] }
+          { t: 'Pay your uncle', s: 'Lose 350 gold. Gain 8 swordsmen.', res: [0, 0, -350, 0], units: { sword: 8 },
+            say: [['garrick', "Family rates. I'm still defending the castle, mind."]] },
+          { t: 'Refuse', s: 'Keep your gold. Garrick attacks now.', wave: { rival: 0, units: { sword: 8, spear: 6, archer: 4 } },
+            say: [['garrick', "Your father said the same. Go on, lads, and get those rams!"]] }
         ] } },
       { when: { min: 14 }, wave: { rival: 1, units: { sword: 8, archer: 6, knight: 4, catapult: 1 } }, say: [
-        ['hob', "Second column on the south road. He runs his wars like a ferry service."] ] },
+        ['hob', "More soldiers on the south road. Osric's as regular as a ferry."] ] },
       { when: { min: 17 }, say: [
-        ['ysolt', "A note came over the wall, tied to a bread roll. Tam's hand. It says: hurry up, the food is appalling."] ] },
+        ['ysolt', "Tam threw a note over the wall, tied to a bread roll. It says: hurry up, the food is awful."] ] },
       { when: { min: 20 }, wave: { rival: 1, units: { sword: 10, archer: 8, knight: 6, catapult: 2, ram: 2 } }, say: [
-        ['osric', "You are running up costs on both sides, Warden. I keep a tally for you. It has grown."] ] },
+        ['osric', "This siege is costing us both, Warden. I'm adding it to your bill."] ] },
       { when: { min: 26 }, wave: { rival: 1, units: { sword: 12, archer: 10, knight: 8, catapult: 3 } }, say: [
-        ['hob', "Third column, the biggest yet. Break that gate today or we'll be the ones under siege."] ] },
+        ['hob', "This is the biggest attack yet. Break that gate soon or we'll be the ones under siege."] ] },
       { when: { done: 'seams' }, say: [
-        ['hob', "Both mines ours. Garrick's masons will miss that stone before we do."] ] },
+        ['hob', "Both mines are ours. Garrick will miss that stone."] ] },
       { when: { attacked: true }, say: [
-        ['hob', "They're on our ground! Pull the engines back behind the spears."] ] },
+        ['hob', "They're on our land! Get the siege engines behind the spears."] ] },
       { when: { lordFell: true }, say: [
-        ['garrick', "Rowan's down. Carry the Warden off gently, you oafs. That is still my kin."] ] }
+        ['garrick', "Rowan's down! Careful, you lot. That's still my family."] ] }
     ],
-    win: "The gate is kindling and your uncle hands over his keys with poor grace. Tam is in the cellar, alive and rude about the delay. Beside him stand four iron chests: the debt rolls of every house in the realm. Osric has lost his strongroom. He still has Gildwater, and the crown.",
-    lose: "Ledgerstone stands. Garrick patches the gate by morning, as you knew he would. Osric moves Tam downriver to a room with a smaller window and adds the cost of the siege to your account.",
+    win: "The gate falls and your uncle hands over the keys. Tam is in the cellar, alive and complaining. Beside him are the debt records of every house in the realm. Osric still has Gildwater, and the crown.",
+    lose: "Ledgerstone holds, and Garrick has the gate mended by morning. Osric moves Tam somewhere worse and adds the siege to your debts.",
     spoils: [
       { t: "Garrick's Masons", s: 'All buildings cost 15% less', fx: 'build' },
-      { t: 'Ledgerstone Engines', s: 'Siege engines gain 10% attack and health', fx: 'siege' }
+      { t: 'Ledgerstone Engines', s: 'Siege engines get 10% more attack and health', fx: 'siege' }
     ] },
 
   // 5. TWO FRONTS: open valley, a boomer east and a raider west. The chapter 1 choice decides what the raider does at minute 10.
   { id: 'c5', title: 'Two Fires', place: 'Gildwater and the Long Grass',
-    brief: "Osric has pulled everything back to Gildwater, the crown with it, and paid Dagny Marren a season in advance to burn your farms from the west. You stand in the open valley between them with no hill to hide behind. Sefa holds your north flank, for now. Reach the Age of Crowns and pull down Gildwater's hall. Whatever you do about Dagny, do it before harvest.",
+    brief: "Osric has fallen back to Gildwater with the crown, and paid Dagny to attack your farms from the west. You're in the open valley between them. Reach the Age of Crowns and destroy Gildwater's hall. Sefa holds the north for you, for now.",
     map: { type: 'vale', size: 80, seed: 9063, at: [[.62, .62], [.85, .17], [.17, .85], [.2, .2]] },
     you: { house: 'tor', age: 3, maxAge: 4, res: [350, 350, 250, 200], units: { villager: 6, scout: 1, lord: 1, sword: 6, archer: 6, knight: 3 } },
     rivals: [
@@ -336,56 +336,56 @@ const CAMPAIGN = {
     ],
     events: [
       { when: { min: 0 }, say: [
-        ['hob', "Gildwater east and Dagny's riders west. We are the barley field in between. I've had better mornings."],
-        ['sefa', "I'll hold the north wood. When Gildwater falls we all go home. Yes? Rowan? Yes?"],
-        ['rowan', "When Gildwater falls, Osric has nowhere left to keep a crown. Then we'll see."] ] },
+        ['hob', "Gildwater to the east, Dagny's riders to the west, and us in the middle. I've had better mornings."],
+        ['sefa', "I'll hold the north wood. When Gildwater falls we all go home. Yes? Rowan?"],
+        ['rowan', "When Gildwater falls, Osric has nowhere left to hide. Then we'll see."] ] },
       { when: { min: 1 }, choice: { who: 'hob',
-        text: "The Ledgerstone debt rolls are still in the cart. Every house in the realm is in there. Burn them, or keep them?",
+        text: "We still have the debt records from Ledgerstone. Every house in the realm is in there. Burn them, or keep them?",
         options: [
-          { t: 'Burn the rolls', s: 'Every debt dies. Ten freed debtors take up spears.', units: { spear: 10 }, setFlag: 'burned',
-            say: [['hob', "Forty years of my own arrears, gone up the chimney. I feel quite light."]] },
-          { t: 'Keep the rolls', s: 'Gain 500 gold. The houses now owe you.', res: [0, 0, 500, 0], setFlag: 'ledger',
-            say: [['hob', "Then we are the counting house now. I will need a bigger desk."]] }
+          { t: 'Burn them', s: 'Free the debtors. Gain 10 spearmen.', units: { spear: 10 }, setFlag: 'burned',
+            say: [['hob', "Forty years of my own debts, up in smoke. I feel quite light."]] },
+          { t: 'Keep them', s: 'Gain 500 gold. The houses will resent you.', res: [0, 0, 500, 0], setFlag: 'ledger',
+            say: [['hob', "Then everyone owes us now. I'll need a bigger desk."]] }
         ] } },
       { when: { min: 5 }, wave: { rival: 1, units: { scout: 6, knight: 2 } }, say: [
-        ['dagny', "Morning, Warden. Osric's paid for a season of burnt farms. I do like a customer who pays ahead."] ] },
+        ['dagny', "Morning, Warden. Osric's paid me to burn your farms. In advance, too. I like him."] ] },
       { when: { min: 9 }, wave: { rival: 0, units: { sword: 8, archer: 6, spear: 4 } }, say: [
-        ['osric', "You took my strongroom. I took the precaution of having two. Here are some men I can still afford."] ] },
+        ['osric', "You took my money. Luckily, I keep it in two places. Here are some men I can still afford."] ] },
       { when: { min: 10, flag: 'mercy' }, turn: { rival: 1, team: 0 }, units: { knight: 4 }, say: [
-        ['dagny', "Ivo says you lent him a horse when you could have sold him. I'm giving Osric his money back. Some of it."],
-        ['rowan', "Welcome. I would still like the grey mare returned."] ] },
+        ['dagny', "Ivo told me you sent him home when you could have sold him. I'm on your side now. Osric can have some of his money back."],
+        ['rowan', "Welcome. I'd still like my horse back."] ] },
       { when: { min: 10, flag: 'ransom' }, wave: { rival: 1, units: { knight: 8, scout: 8, skirm: 4 } }, say: [
-        ['dagny', "You sold me my own son. I kept the receipt. Today I'm collecting on it."] ] },
+        ['dagny', "You sold me my own son. I haven't forgotten, and I've brought everyone."] ] },
       { when: { min: 12, flag: 'mercy' }, wave: { rival: 0, units: { sword: 10, knight: 6, archer: 8, catapult: 2 } }, say: [
-        ['osric', "The Marren woman has returned my fee. How quaint. I have spent it on more dependable people."] ] },
+        ['osric', "Dagny has returned my money. I've spent it on more reliable people."] ] },
       { when: { min: 15 }, wave: { rival: 0, units: { sword: 10, archer: 8, knight: 4, catapult: 2 } }, say: [
-        ['hob', "Gildry column on the east road, with engines. He's stopped raiding and started invading."] ] },
+        ['hob', "Gildry soldiers on the east road, with catapults. This isn't a raid, it's an invasion."] ] },
       { when: { age: 4 }, say: [
-        ['ysolt', "The Age of Crowns. I have masons waiting at Carrow and a spoon in a box. Finish this."],
-        ['sefa', "Crowns. That's what they call this age, is it. Nobody asked Harrowood."] ] },
+        ['ysolt', "The Age of Crowns. My masons are ready at Carrow. Finish this."],
+        ['sefa', "The Age of Crowns. Nobody asked Harrowood about that."] ] },
       { when: { see: 0 }, say: [
-        ['hob', "Gildwater. Canals, and a hall with a copper roof. Aim the trebuchets at the copper roof."] ] },
+        ['hob', "That's Gildwater. Aim for the big copper roof."] ] },
       { when: { min: 20 }, wave: { rival: 0, units: { sword: 12, knight: 8, archer: 8, catapult: 2, trebuchet: 1 } }, say: [
-        ['osric', "I am told you have reached my outer farms. Do wipe your feet. Everything here is mortgaged to somebody."] ] },
+        ['osric', "I see you've reached my farms. Do wipe your feet."] ] },
       { when: { min: 21, flag: 'ransom' }, wave: { rival: 1, units: { knight: 10, scout: 6 } }, say: [
-        ['dagny', "West side again, Warden. You do keep leaving it open."] ] },
+        ['dagny', "The west side again, Warden. You do keep leaving it open."] ] },
       { when: { min: 26 }, wave: { rival: 0, units: { sword: 14, knight: 10, archer: 10, trebuchet: 2 } }, say: [
-        ['hob', "That's every sword he can rent between here and the sea. Hold this and he has nothing left to send."] ] },
+        ['hob', "That's every soldier he can hire. Hold this, and he has nothing left to send."] ] },
       { when: { rivalDown: 1 }, say: [
-        ['dagny', "My hall's ash. Well fought. Osric's fee is spent, so I'm going home to raise horses and a grudge."] ] },
+        ['dagny', "My hall's gone. Well fought. I'm going home to raise horses and hold a grudge."] ] },
       { when: { lordFell: true }, say: [
-        ['hob', "Warden's down, in the open! Shields round, and fetch a cart!"] ] }
+        ['hob', "Warden's down! Shields up, and fetch a cart!"] ] }
     ],
-    win: "Gildwater's hall comes down into its own canal. Osric is not in it. He left by barge two nights ago with the crown in a flour sack, bound for Carrow, where his masons are already laying a cathedral floor. Sefa watches your engines roll north and does not wave.",
-    lose: "Caught between the counting house and the Long Grass, Greyfell's army comes apart in a barley field. Osric buys the field the next day, at a fair price, from the widow.",
+    win: "Gildwater's hall falls into its own canal, but Osric isn't in it. He left two nights ago with the crown in a flour sack, heading for Carrow to build a cathedral of his own. Sefa watches your army go north and doesn't wave.",
+    lose: "Attacked from both sides, Greyfell's army falls apart in a barley field. Osric buys the field the next day, at a very fair price.",
     spoils: [
-      { t: 'Gildwater Armoury', s: 'Swords and spears gain 10% attack and health', fx: 'sword' },
-      { t: 'Long Grass Remounts', s: 'Cavalry gain 10% attack and health', fx: 'horse' }
+      { t: 'Gildwater Armoury', s: 'Swords and spears get 10% more attack and health', fx: 'sword' },
+      { t: 'Long Grass Remounts', s: 'Cavalry get 10% more attack and health', fx: 'horse' }
     ] },
 
   // 6. WONDER RACE: build and hold the Great Cathedral while the rival builds his, and an ally walks out mid-game.
   { id: 'c6', title: 'The Crown in the Flour Sack', place: 'Carrow',
-    brief: "Carrow, twelve years burned. Osric sits across the river with the crown and a half-built cathedral, and means to be anointed before the frost. Build yours first. Raise the Great Cathedral on the old foundations and hold it, and Mother Ysolt will do the rest. Sefa Boughwick camps on your side of the fords. She has been very quiet since Gildwater.",
+    brief: "Osric is across the river with the crown and a half-built cathedral. Build yours first and protect it, and Mother Ysolt will crown you. Sefa is camped beside you, but she has been very quiet since Gildwater.",
     map: { type: 'fords', size: 80, seed: 12001, at: [[.78, .68], [.2, .24], [.54, .86], [.08, .62]] },
     you: { house: 'tor', age: 3, maxAge: 4, res: [400, 400, 300, 300], units: { villager: 7, scout: 1, lord: 1, sword: 6, archer: 6, knight: 4, monk: 1 } },
     rivals: [
@@ -395,66 +395,66 @@ const CAMPAIGN = {
     ],
     objectives: [
       { id: 'crowns', text: 'Reach the Age of Crowns', main: true, type: 'age', n: 4 },
-      { id: 'cathedral', text: 'Raise and hold the Great Cathedral', main: true, type: 'wonder', after: 'crowns', limit: 40 },
-      { id: 'works', text: "Burn Osric's cathedral works", main: false, type: 'destroy', rival: 0, reward: { res: [0, 0, 500, 300] } },
+      { id: 'cathedral', text: 'Build and protect the Great Cathedral', main: true, type: 'wonder', after: 'crowns', limit: 40 },
+      { id: 'works', text: "Destroy Osric's hall", main: false, type: 'destroy', rival: 0, reward: { res: [0, 0, 500, 300] } },
       { id: 'strays', text: 'Recover the ring and the nail', main: false, type: 'relics', n: 2, reward: { res: [0, 0, 400, 0] } },
       { id: 'gates', text: 'Claim 2 ruined gate towers', main: false, type: 'claim', what: 'ruin', n: 2, reward: { res: [0, 0, 0, 400] } }
     ],
     events: [
       { when: { min: 0 }, say: [
-        ['ysolt', "Carrow. I was a novice here. The old foundations are sound. Raise the Great Cathedral on them and I will do my part."],
-        ['hob', "Osric's across the river with the crown and every mason money can hurry."],
+        ['ysolt', "I trained here as a girl. The old foundations are still good. Build the Great Cathedral and I'll do the rest."],
+        ['hob', "Osric's across the river with the crown and every mason money can buy."],
         ['rowan', "Then we build faster. Sefa, will you hold the fords?"],
         ['sefa', "For now."] ] },
       { when: { min: 3 }, say: [
-        ['osric', "Warden. The crown is for sale, as it always was. Four thousand gold and a signature. No? Then we race."] ] },
+        ['osric', "The crown is for sale, Warden. Four thousand gold and a signature. No? Then we race."] ] },
       { when: { min: 6, flag: 'mercy' }, turn: { rival: 2, team: 0 }, units: { knight: 6 }, say: [
-        ['dagny', "Ivo wants to see a coronation. I've brought lances so there is one. Where do you want them?"] ] },
+        ['dagny', "Ivo wants to see a coronation. I've brought knights to make sure there is one."] ] },
       { when: { min: 6, flag: 'ransom' }, wave: { rival: 2, units: { knight: 8, scout: 8 } }, say: [
-        ['dagny', "Osric pays double to see you lose in particular. I didn't even haggle."] ] },
+        ['dagny', "Osric's paying double to see you lose. I didn't even haggle."] ] },
       { when: { min: 8 }, wave: { rival: 0, units: { sword: 10, archer: 8, knight: 4 } }, say: [
-        ['osric', "My masons work in shifts. My soldiers also. Here is the morning shift."] ] },
+        ['osric', "My masons work in shifts. So do my soldiers. Here's the morning shift."] ] },
       { when: { age: 4, noflag: 'charter' }, turn: { rival: 1, team: 2 }, say: [
-        ['sefa', "There it is. I fought so nobody would own Harrowood. I never agreed to help pick the owner. We're done, Rowan."],
-        ['hob', "She's pulled her archers off the fords. She's against us and against Osric both. Watch the tree line."] ] },
+        ['sefa', "I fought so that nobody would own Harrowood. I won't help you become the one who does. We're done, Rowan."],
+        ['hob', "She's left the fords. She's against us and Osric both. Watch the trees."] ] },
       { when: { age: 4, flag: 'axe' }, wave: { rival: 1, units: { archer: 12, skirm: 6, spear: 6 } }, say: [
-        ['sefa', "Four hundred and six stumps. I kept the tally, as promised. Here's the bill."] ] },
+        ['sefa', "Four hundred and six stumps, Rowan. I kept count."] ] },
       { when: { min: 12, flag: 'ledger' }, wave: { rival: 0, units: { spear: 10, sword: 8, archer: 6 } }, say: [
-        ['osric', "I told the lesser houses who holds their debts now. They were upset. I have lent them spears."] ] },
+        ['osric', "I told the small houses who holds their debts now. They were upset, so I lent them some spears."] ] },
       { when: { min: 12, flag: 'burned' }, units: { spear: 8, sword: 6 }, say: [
-        ['hob', "Men at the gate, Warden. Freed debtors from every house. They say they owe you one, and only one."] ] },
+        ['hob', "Friends at the gate, Warden. You cleared their debts, and they want to help."] ] },
       { when: { min: 14 }, wave: { rival: 0, units: { sword: 12, knight: 8, archer: 10, catapult: 3 } }, say: [
-        ['osric', "My nave has its first arch. How is yours? I can see it from here. Oh dear."] ] },
+        ['osric', "My cathedral has its first arch. How's yours? Oh dear, I can see it from here."] ] },
       { when: { min: 18, flag: 'ransom' }, wave: { rival: 2, units: { knight: 12, scout: 8 } }, say: [
-        ['dagny', "Still collecting, Warden. Sons are expensive."] ] },
+        ['dagny', "Still angry, Warden. That's what you get for selling my son."] ] },
       { when: { min: 20 }, wave: { rival: 0, units: { sword: 14, knight: 10, archer: 10, trebuchet: 2, ram: 2 } }, say: [
-        ['hob', "Trebuchets on the far bank, ranging on our scaffolding. Kill the crews or we'll be building it twice."] ] },
+        ['hob', "Trebuchets on the far bank, aiming at our cathedral! Take them out."] ] },
       { when: { min: 22, flag: 'oath' }, choice: { who: 'sefa',
-        text: "I've sent you vellum. Sign a charter before that thing goes on your head. The ruler answers to the houses. Then Harrowood stands with you.",
+        text: "Sign a charter before you wear that crown. The ruler must answer to the houses. Do that, and Harrowood is with you.",
         options: [
-          { t: 'Sign the charter', s: 'The crown answers to the houses. Sefa returns with 8 archers.', turn: { rival: 1, team: 0 }, units: { archer: 8 }, setFlag: 'charter',
-            say: [['sefa', "You kept the boundary oath. I'm betting you'll keep this one. Don't make me a fool."]] },
-          { t: 'No terms', s: 'The crown answers to nobody. Sefa stays your enemy.', setFlag: 'iron',
-            say: [['rowan', "Tell her I have signed enough of other people's paper."]] }
+          { t: 'Sign the charter', s: 'Share power. Sefa returns with 8 archers.', turn: { rival: 1, team: 0 }, units: { archer: 8 }, setFlag: 'charter',
+            say: [['sefa', "You kept your promise about the trees. I'm betting you'll keep this one too."]] },
+          { t: 'No terms', s: 'Keep all the power. Sefa stays your enemy.', setFlag: 'iron',
+            say: [['rowan', "Tell her I've signed enough paper for one lifetime."]] }
         ] } },
       { when: { min: 27 }, wave: { rival: 0, units: { sword: 16, knight: 12, archer: 12, trebuchet: 3, catapult: 3 } }, say: [
-        ['osric', "Everything I own is now on your side of the river, Warden. Consider it a final demand."] ] },
+        ['osric', "Everyone I can pay is on your side of the river, Warden. This is your final demand."] ] },
       { when: { rivalDown: 0 }, say: [
-        ['osric', "My works are burning. The crown is in a flour sack in the vestry. Mind the weevils. I will want a receipt."] ] },
+        ['osric', "You've burned my cathedral. The crown's in a flour sack by the altar. I'll want a receipt."] ] },
       { when: { rivalDown: 1, noflag: 'charter' }, say: [
-        ['sefa', "My hall's down. Wear your crown, then. Harrowood will remember who cut a road to it."] ] },
+        ['sefa', "My hall's gone. Wear your crown, then. Harrowood will remember."] ] },
       { when: { lordFell: true }, say: [
-        ['ysolt', "The Warden has fallen. Bring them to me. I have come too far to crown a corpse."] ] }
+        ['ysolt', "The Warden is down! Bring them to me. I didn't come all this way to crown a corpse."] ] }
     ],
-    win: "The last stone goes in at noon. Across the river Osric's half a cathedral stands with no roof and no congregation. Mother Ysolt has the coronation pieces laid out on a clean cloth. She looks at the state of your boots and sighs. Kneel.",
-    lose: "Osric Gildry is anointed in a cathedral built on credit. His first act is to audit the realm. Greyfell is found to be in arrears. You are offered generous terms, and a room at Ledgerstone with a small window.",
+    win: "The cathedral is finished. Osric's has no roof and nobody in it. Mother Ysolt lays out the coronation pieces, looks at your muddy boots and sighs.",
+    lose: "Osric is crowned in a cathedral built on credit, and his first act is to check who owes him money. You do.",
     ending: [ { flag: 'charter', id: 'charter' }, { id: 'crown' } ] }
   ],
 
   endings: {
     crown: { title: 'The Iron Crown',
-      text: "Mother Ysolt sets the crown on your head in a cathedral that still smells of sawdust. It is heavier than it looked in the flour sack. The houses kneel because the alternative is you. Sefa Boughwick does not come. There are fires in Harrowood that winter, and no messages. Tam keeps the accounts. Hob complains that the throne room is draughty. The realm has one ruler and one law for the first time in twelve years, and both are yours. You sleep with a spear by the door. Most kings do." },
+      text: "Mother Ysolt sets the crown on your head in a cathedral that still smells of sawdust. The houses kneel because they have to. Sefa doesn't come. There are fires in Harrowood that winter, and no letters. Tam keeps the accounts. Hob complains that the throne room is draughty. The realm has one ruler and one law, and both are yours. You sleep with a spear by the door." },
     charter: { title: 'The Open Hall',
-      text: "You sign the charter on the altar rail before Ysolt will lift the crown, and every house signs after you. It says a ruler may be asked questions and must answer. Sefa reads it twice for tricks and finds only Hob's spelling. The crown goes on. It is still heavy, but four houses have a hand under it. Harrowood keeps its boundary stones. Tam keeps the accounts, which balance. Osric Gildry is permitted to open a small bank. You sleep with the door unbarred, most nights." }
+      text: "You sign the charter before Ysolt will lift the crown, and every house signs after you. Sefa reads it twice for tricks and finds only Hob's spelling. The crown is still heavy, but now four houses share the weight. Harrowood keeps its trees. Tam keeps the accounts, and they balance. Osric is allowed to open a very small bank. Most nights, you sleep with the door unlocked." }
   }
 };

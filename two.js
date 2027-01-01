@@ -49,7 +49,7 @@ const Two = {
   },
   page(html, acts, f, back, pick) { sheet('Two players', html, acts.length ? 'x' : '', (k, b) => { if (k === 'x') return back ? back() : this.open(); if (b.dataset.a) return f(b.dataset.a, b); if (pick && b.dataset.k) pick(b); }, 'Back'); const e = $('sheet').querySelector('footer'); if (e) { e.className = 'two'; e.innerHTML = acts.map(([a, t, m]) => `<button data-a="${a}" class="${m ? 'main' : ''}">${t}</button>`).join(''); } },
   say(t) { this.page(`<p class="lede center">${t}</p>`, []); },
-  fail(h, t) { this.stop(); closeSheet(); card({ h, t, ch: [{ t: 'Try again', main: 1, f: () => this.open() }, { t: 'Back to the title' }] }); },
+  fail(h, t) { this.stop(); closeSheet(); card({ h, t, ch: [{ t: 'Try again', main: 1, f: () => this.open() }, { t: 'Main menu' }] }); },
 
   // ---------- finding each other ----------
   stop() { this.go++; clearTimeout(this.timer); this.shut(); if (this.link) { this.link.close(); this.link = null; } },
@@ -86,12 +86,12 @@ const Two = {
   got(m) {
     const k = m[0]; if (k === 'hello') { if (m[1] !== RELEASE) return this.older(); this.foe = Object.hasOwn(HOUSES, m[2]) ? m[2] : 'tor'; if (this.host) this.deal(this.mine); return; }
     if (k === 'begin' && !this.host) { const o = m[1] || {}; if (!Object.hasOwn(MAPS, o.map) || !Array.isArray(o.h) || !o.h.every(h => Object.hasOwn(HOUSES, h)) || !Number.isInteger(o.seed)) return; this.link.send(['ready']); return this.play(this.fresh(o), 1); }
-    if (k === 'carry' && !this.host) { const s = this.revive(m[1]); if (!s) return this.fail('That match could not be opened', 'The save was damaged. Start a new match instead.'); s.me = 1 - s.me; this.link.send(['ready']); return this.play(s, s.me, 1); }
+    if (k === 'carry' && !this.host) { const s = this.revive(m[1]); if (!s) return this.fail('That match could not be opened', 'The save is damaged. Start a new match instead.'); s.me = 1 - s.me; this.link.send(['ready']); return this.play(s, s.me, 1); }
     if (k === 'ready') { this.deaf = false; return; } if (k === 'again') { this.theirs = true; return this.rematch(); } if (k === 'bye') return this.left();
     if (k === 'away') { this.away = !!m[1]; if (G.mode === 'play' && this.away && !S.over) toast('The other player has left the game for a moment'); return; } if (this.deaf) return; if (k === 'fix') return Net.gotFix(m[1]); Net.get(m);
   },
   deal(k) {
-    this.deaf = true; let s = k && this.revive(k.s); if (k && !s) { this.forget(); return this.fail('That match could not be opened', 'The save was damaged. Start a new match instead.'); }
+    this.deaf = true; let s = k && this.revive(k.s); if (k && !s) { this.forget(); return this.fail('That match could not be opened', 'The save is damaged. Start a new match instead.'); }
     if (s) { this.link.send(['carry', k.s]); return this.play(s, s.me, 1); } const o = { map: this.set.map, seed: Math.random() * 1e9 | 0, h: [this.set.house, this.foe] }; this.link.send(['begin', o]); this.play(this.fresh(o), 0);
   },
   fresh(o) { return this.dress(new Sim({ skirmish: true, two: 1, size: 64, seed: o.seed, rs: o.seed ^ 0x5bd1e995, map: o.map, diff: 0, relics: 4, players: o.h.map((h, i) => ({ house: h, team: i, human: 1, name: '' })) })); },
@@ -105,22 +105,22 @@ const Two = {
   },
   // keep the screen from falling asleep in the middle of a battle
   async stay() { try { if (navigator.wakeLock && !document.hidden) this.lock = await navigator.wakeLock.request('screen'); } catch { } },
-  stall(t) { const shown = this.waiting; if (!t) { this.slow = 0; if (shown) { this.waiting = false; $('modal').hidden = true; G.stop = false; } return; } if (S.over) return; if (t > 1.5 && !this.slow) { this.slow = 1; toast('Waiting for the other phone\u2026'); } if (t > 8 && !shown && $('modal').hidden) { this.waiting = true; card({ h: 'Waiting for the other phone', t: 'The battle stands still until it answers. It may be locked, or the other player may have switched to another app.', ch: [{ t: 'Connect again with new codes', main: 1, f: () => this.again() }, { t: 'Leave for the title screen', s: 'The match is kept', f: () => this.leave() }] }); } },
+  stall(t) { const shown = this.waiting; if (!t) { this.slow = 0; if (shown) { this.waiting = false; $('modal').hidden = true; G.stop = false; } return; } if (S.over) return; if (t > 1.5 && !this.slow) { this.slow = 1; toast('Waiting for the other phone\u2026'); } if (t > 8 && !shown && $('modal').hidden) { this.waiting = true; card({ h: 'Waiting for the other phone', t: 'The battle stands still until it answers. It may be locked, or the other player may have switched to another app.', ch: [{ t: 'Connect again with new codes', main: 1, f: () => this.again() }, { t: 'Save and quit', s: 'The match is kept', f: () => this.leave() }] }); } },
   again() { this.waiting = false; save(); this.end(); toTitle(); this.open(); },
   leave() { this.waiting = false; save(); if (this.link) this.link.send(['bye']); const l = this.link; this.link = null; if (l) setTimeout(() => l.close(), 400); this.end(); toTitle(); },
   end() { Net.end(); this.stop(); if (this.lock) { this.lock.release().catch(() => { }); this.lock = null; } },
-  dropped() { if (G.mode !== 'play' || !S.o.two) return this.lost(); if (S.over || G.done) { Net.end(); this.alone(); return; } this.waiting = false; save(); this.end(); closeSheet(); card({ h: 'The connection dropped', t: 'The match is kept on both phones. Connect again with new codes to carry on where you were.', ch: [{ t: 'Connect again', main: 1, f: () => { toTitle(); this.open(); } }, { t: 'Leave for the title screen', f: toTitle }] }); },
-  left() { if (G.mode !== 'play' || !S.o.two) return this.fail('The other player left', 'Start again when you are both ready.'); if (S.over || G.done) { Net.end(); this.alone(); return; } this.waiting = false; save(); this.end(); closeSheet(); card({ h: 'The other player left', t: 'The match is kept, so you can carry on another time.', ch: [{ t: 'Back to the title', main: 1, f: toTitle }] }); },
+  dropped() { if (G.mode !== 'play' || !S.o.two) return this.lost(); if (S.over || G.done) { Net.end(); this.alone(); return; } this.waiting = false; save(); this.end(); closeSheet(); card({ h: 'The connection dropped', t: 'The match is kept on both phones. Connect again with new codes to carry on where you were.', ch: [{ t: 'Connect again', main: 1, f: () => { toTitle(); this.open(); } }, { t: 'Save and quit', f: toTitle }] }); },
+  left() { if (G.mode !== 'play' || !S.o.two) return this.fail('The other player left', 'Start again when you are both ready.'); if (S.over || G.done) { Net.end(); this.alone(); return; } this.waiting = false; save(); this.end(); closeSheet(); card({ h: 'The other player left', t: 'The match is kept, so you can carry on another time.', ch: [{ t: 'Main menu', main: 1, f: toTitle }] }); },
 
   // ---------- keeping, ending ----------
   save() { const t = JSON.stringify({ at: Date.now(), t: S.t, n: title(), s: S.save() }); canStore = LS.set(TKEY, t) && canStore; },
   forget() { try { localStorage.removeItem(TKEY); } catch { } },
   alone() { const b = $('modal').querySelector('[data-i="0"]'); if (!$('modal').hidden && b) { b.disabled = true; b.textContent = 'The other player has gone'; } },
-  finish(won, why, stats) { card({ h: won ? 'Victory' : 'Defeat', html: `<p class="t">${won && S.over.how === 'war' ? 'Your rival has fallen.' : why}</p>${stats}`, ch: [{ t: 'Play again', s: 'Same houses, new land', main: 1, stay: 1, f: (m, b) => { if (!this.link || this.ours) return; this.ours = true; b.textContent = 'Waiting for the other player\u2026'; this.link.send(['again']); this.rematch(); } }, { t: 'Back to the title', f: () => { if (this.link) this.link.send(['bye']); const l = this.link; this.link = null; if (l) setTimeout(() => l.close(), 400); this.end(); toTitle(); } }] }); if (!this.link || this.link.dead) this.alone(); },
+  finish(won, why, stats) { card({ h: won ? 'Victory' : 'Defeat', html: `<p class="t">${won && S.over.how === 'war' ? 'Your rival has fallen.' : why}</p>${stats}`, ch: [{ t: 'Play again', s: 'Same houses, new map', main: 1, stay: 1, f: (m, b) => { if (!this.link || this.ours) return; this.ours = true; b.textContent = 'Waiting for the other player\u2026'; this.link.send(['again']); this.rematch(); } }, { t: 'Main menu', f: () => { if (this.link) this.link.send(['bye']); const l = this.link; this.link = null; if (l) setTimeout(() => l.close(), 400); this.end(); toTitle(); } }] }); if (!this.link || this.link.dead) this.alone(); },
   rematch() { if (this.ours && this.theirs && this.host) this.deal(null); },
   menu() {
     const tg = k => `${{ music: 'Music', fx: 'Sound effects' }[k]}: ${Snd[k] ? 'on' : 'off'}`, snd = k => ({ t: tg(k), stay: 1, f: (m, b) => { Snd.set(k, !Snd[k]); b.textContent = tg(k); } });
-    card({ h: 'Menu', t: 'The battle goes on while this is open. Use the speed button to pause it for both of you.', ch: [{ t: 'Back to the battle', main: 1 }, { t: 'How to play', f: () => openGuide() }, { t: 'People and buildings', f: () => openBook() }, snd('music'), snd('fx'), { t: 'Leave for the title screen', s: 'The match is kept on both phones', f: () => this.leave() }, { t: 'Surrender', s: 'The other player wins', f: () => card({ h: 'Surrender?', t: 'The other player wins at once.', ch: [{ t: 'Keep fighting', main: 1 }, { t: 'Surrender', f: () => { if (!Net.on) return; Do.resign(); if (G.paused) Net.pace(1); } }] }) }] });
+    card({ h: 'Menu', t: 'The battle goes on while this is open. Use the speed button to pause it for both of you.', ch: [{ t: 'Resume', main: 1 }, { t: 'How to play', f: () => openGuide() }, { t: 'Units and buildings', f: () => openBook() }, snd('music'), snd('fx'), { t: 'Save and quit', s: 'The match is kept on both phones', f: () => this.leave() }, { t: 'Surrender', s: 'The other player wins', f: () => card({ h: 'Surrender?', t: 'The other player wins at once.', ch: [{ t: 'Keep fighting', main: 1 }, { t: 'Surrender', f: () => { if (!Net.on) return; Do.resign(); if (G.paused) Net.pace(1); } }] }) }] });
   },
 
   // a code read by the Camera app opens the game with the code in the address
