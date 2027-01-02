@@ -43,11 +43,11 @@ const B = {
   stable:   { n: 'Stable', s: 3, age: 2, cost: [0, 160, 0, 0], t: 24, hp: 1100, arm: [1, 6], claim: 4, los: 5, d: 'Trains scouts and knights.' },
   smith:    { n: 'Blacksmith', s: 2, age: 2, cost: [0, 130, 0, 0], t: 22, hp: 900, arm: [1, 6], claim: 3, los: 4, d: 'Improves weapons and armour.' },
   market:   { n: 'Market', s: 3, age: 2, cost: [0, 150, 0, 0], t: 24, hp: 900, arm: [0, 5], claim: 4.5, los: 5, d: 'Trade for gold. Prices change as you trade.' },
-  tower:    { n: 'Watchtower', s: 1, age: 2, cost: [0, 50, 0, 90], t: 30, hp: 850, arm: [3, 9], claim: 6.5, los: 10, hold: 5, shoot: { n: 1, atk: 7, r: 7.5, rof: 1.8 }, free: 1, d: 'Shoots, sees over trees and can claim empty land.' },
+  tower:    { n: 'Watchtower', s: 1, age: 2, cost: [0, 50, 0, 90], t: 30, hp: 850, arm: [3, 9], claim: 6.5, los: 10, hold: 5, shoot: { n: 1, atk: 7, r: 7.5, rof: 1.8 }, free: 1, d: 'Shoots, sees over trees and can claim empty land. Holds 5.' },
   abbey:    { n: 'Abbey', s: 3, age: 3, cost: [0, 175, 0, 50], t: 32, hp: 1200, arm: [1, 7], claim: 5.5, los: 6, d: 'Trains monks. Relics stored here earn gold.' },
   siege:    { n: 'Siege workshop', s: 3, age: 3, cost: [0, 200, 0, 0], t: 32, hp: 1200, arm: [1, 7], claim: 3.5, los: 5, d: 'Builds rams and catapults.' },
   wall:     { n: 'Stone wall', s: 1, age: 3, cost: [0, 0, 0, 7], t: 7, hp: 1300, arm: [8, 10], claim: 0, los: 1, wall: 1, d: 'Strong wall. Only siege engines break it quickly.' },
-  castle:   { n: 'Castle', s: 4, age: 3, cost: [0, 0, 0, 480], t: 95, hp: 4200, arm: [8, 11], claim: 11, pop: 15, los: 11, hold: 20, shoot: { n: 4, atk: 9, r: 8.5, rof: 1.9 }, d: 'Strong defence. Trains your house\u2019s special soldiers.' },
+  castle:   { n: 'Castle', s: 4, age: 3, cost: [0, 0, 0, 480], t: 95, hp: 4200, arm: [8, 11], claim: 11, pop: 15, los: 11, hold: 20, shoot: { n: 4, atk: 9, r: 8.5, rof: 1.9 }, d: 'Strong defence. Trains your house\u2019s special soldiers. Holds 20.' },
   wonder:   { n: 'Great Cathedral', s: 4, age: 4, cost: [900, 900, 900, 900], t: 210, hp: 4000, arm: [3, 9], claim: 8, los: 8, d: 'Build it and protect it for 5 minutes to win.' }
 };
 const PREREQ = { 1: ['mill', 'lumber', 'mine', 'barracks', 'farm'], 2: ['range', 'stable', 'smith', 'market'], 3: ['abbey', 'siege', 'castle'] };
